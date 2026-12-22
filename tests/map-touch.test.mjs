@@ -166,7 +166,7 @@ test('closing the actual map clears an unfinished touch gesture', () => {
   let cancelled = 0;
   const state = { open: true, rafId: null };
   vm.runInNewContext(html.slice(begin, end) + '\ncloseMap();', {
-    mapTouch: { cancel() { cancelled++; } }, NMS_MAP: state,
+    nav: {}, hudEl: {}, focusSky() {}, mapTouch: { cancel() { cancelled++; } }, NMS_MAP: state,
     mapModal: { classList: { remove() {} } },
   });
   assert.equal(cancelled, 1);

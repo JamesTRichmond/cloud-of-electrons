@@ -67,8 +67,11 @@ html,body{margin:0;height:100%;background:#05070D;overflow:hidden;user-select:no
 <div id="coe-live" aria-live="polite"></div>
 <script src="cloud-fill.js"></script>
 <script src="events.js"></script>
+<script data-manual src="puzzle/restoration-game.js"></script>
+<noscript><a style="position:fixed;color:white" href="reading.html">Read the destinations without JavaScript</a></noscript>
 <script type="module">
 import {poemTimeline,nextGap,shuffleBag,SECTIONS} from './motion.js';
+import {basis,guide,nearest,pointer} from './navigation.js';
 import {mountMapTouch} from './map-touch.js';
 const FILL=(window.COE_FILL||[
  {name:'near',count:12000,inner:.15,outer:.8,size:1.6,brightness:.6,swirl:.4},
@@ -83,8 +86,14 @@ const QS=new URLSearchParams(location.search);
 const lerp=(a,b,u)=>a+(b-a)*u,lerp3=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)],sstep=(a,b,x)=>{const u=Math.min(1,Math.max(0,(x-a)/(b-a)));return u*u*(3-2*u)},eio=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
 const PER={near:1,mid:2,far:3,deep:4,abyss:5,infinite:6,synapse:1},CAMZ=3.5;let N=0;for(const L of FILL){L.i0=N;N+=L.count;L.i1=N;L.per=PER[L.name]||1;L.last=0;L.upd=0;L.acc=0}
 const DIM=.8,cv=document.getElementById('coe'),gl=cv.getContext('webgl2',{antialias:false,alpha:false});
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let aspect=1;function rs(){const d=Math.min(2,devicePixelRatio);cv.width=innerWidth*d;cv.height=innerHeight*d;gl.viewport(0,0,cv.width,cv.height);aspect=innerWidth/innerHeight}rs();addEventListener('resize',rs);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=motion.matches;
+motion.onchange=()=>{reduced=motion.matches};
+if(!gl){location.replace('reading.html');await new Promise(()=>{})}
+cv.addEventListener('webglcontextlost',()=>location.replace('reading.html'));
+await document.fonts.load('16px "Source Serif 4"').catch(()=>{});
+let aspect=1,pixelLimit=2,slowFrames=0;
+function rs(){const d=Math.min(pixelLimit,devicePixelRatio);cv.width=innerWidth*d;cv.height=innerHeight*d;gl.viewport(0,0,cv.width,cv.height);aspect=innerWidth/innerHeight}rs();addEventListener('resize',rs);
 const P=new Float32Array(N*3),Q=new Float32Array(N*3),V=new Float32Array(N*3),T=new Float32Array(N*3),C=new Float32Array(N*3),mark=new Uint8Array(N),S=new Float32Array(N),H=new Float32Array(N),LY=new Float32Array(N),HV=new Float32Array(N*3),E=new Float32Array(N);
 // camera: view = R(a)*world - cam ; cam=(cx,cy,CAMZ) drifts ~0.5% of cloud width per 10 s
 let cam=[0,0,CAMZ];const camAt=t=>reduced?[0,0,CAMZ]:[.3*Math.sin(t*.0167),.15*Math.sin(t*.0123+1),CAMZ+.2*Math.sin(t*.0091+2)];
@@ -210,7 +219,7 @@ const bind=(b,l,n,arr)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY
 bind(bq,lq,3,Q);bind(bp,lp,3,P);bind(bc,lc,3,C);bind(bz,lz,1,S);bind(bl,ll,1,LY);bind(be,le,1,E);
 const sub=(b,arr,n,i0,i1)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferSubData(gl.ARRAY_BUFFER,i0*n*4,arr,i0*n,(i1-i0)*n)};
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
-const [att,man]=await Promise.all([fetch('attractors.json').then(r=>r.json()),fetch('glyphs/manifest.json').then(r=>r.json())]);
+const [att,man]=await Promise.all([fetch('attractors.json').then(r=>r.json()),fetch('glyphs/manifest.json').then(r=>r.json())]).catch(()=>{location.replace('reading.html');return new Promise(()=>{})});
 for(const x of att.attractors)for(const k of['id','pos','radius','hue'])if(x[k]===undefined)throw new Error('attractors.json: '+x.id+' missing '+k);
 const A=att.attractors,poems=man.poems,byId=Object.fromEntries(poems.map(p=>[p.id,p]));
 const pick=shuffleBag(poems.map(p=>p.id),poems.filter(p=>SECTIONS[p.section]?.repeatSooner).map(p=>p.id));
@@ -227,7 +236,7 @@ class BrownNoise {
     const hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=25; // removes DC
     this.breath=c.createGain(); this.out=c.createGain(); this.out.gain.value=0;
     const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=1/40; lg.gain.value=0.16; // about ±1.5 dB
-    lfo.connect(lg).connect(this.breath.gain); lfo.start();
+    lfo.connect(lg).connect(this.breath.gain); lfo.start();this.lfo=lfo;
     this.src.connect(hp).connect(lp).connect(this.breath).connect(this.out).connect(c.destination); this.src.start();
     this.setVolume(db, 3); this.onChange?.(true);
   }
@@ -236,27 +245,28 @@ class BrownNoise {
     this.out.gain.linearRampToValueAtTime(Math.pow(10,db/20), t+fade); }
   stop(fade=3){ if(!this.ctx) return; const t=this.ctx.currentTime;
     this.out.gain.cancelScheduledValues(t); this.out.gain.setValueAtTime(this.out.gain.value,t);
-    this.out.gain.linearRampToValueAtTime(0,t+fade); this.src.stop(t+fade+0.1);
+    this.out.gain.linearRampToValueAtTime(0,t+fade); this.src.stop(t+fade+0.1);this.lfo.stop(t+fade+0.1);
     clearTimeout(this.timer); this.ctx=null; this.onChange?.(false); }
   setTimer(min){ clearTimeout(this.timer); if(min) this.timer=setTimeout(()=>this.stop(3), min*60000); } // 0 means off
   get playing(){ return !!this.ctx; }
 }
 
-const OF=await fetch('openfield.json').then(r=>r.json());const BN=new BrownNoise();BN.onChange=on=>{window.coeBrownNoiseOn=on;document.getElementById('of-bn').textContent=on?'Stop brown noise':'Brown noise'};
-const breath=new Audio('forming.mp3');breath.volume=.5;let soundOK=false;const okS=()=>{soundOK=true};addEventListener('pointerdown',okS,{once:true});addEventListener('keydown',okS,{once:true});
+const OF=await fetch('openfield.json').then(r=>r.json()).catch(()=>[]);
+if(!OF.length)document.querySelector('[data-m=meditation]').hidden=true;const BN=new BrownNoise();BN.onChange=on=>{window.coeBrownNoiseOn=on;document.getElementById('of-bn').textContent=on?'Stop brown noise':'Brown noise'};
+const breath=new Audio('forming.mp3');breath.volume=.5;let soundOK=false;
 let POEMS_ON=location.hash==='#poem'||new URLSearchParams(location.search).has('poem');window.coePoemsOn=()=>POEMS_ON;let active=null,next=location.hash==='#poem'?0:performance.now()+4000,loading=false;const live=document.getElementById('coe-live');
 let rotA=0;const calmAt=(x,y,z)=>{if(!active||!active.box)return 0;const ra=rotA*.04,qx=x*Math.cos(ra)-z*Math.sin(ra),qz=x*Math.sin(ra)+z*Math.cos(ra)-cam[2],sc=CAMZ/Math.max(.3,-qz),px=(qx-cam[0])*sc+cam[0],py=(y-cam[1])*sc+cam[1],B=active.box,L=active.lh,r=Math.hypot((px-(B[0]+B[1])/2)/((B[1]-B[0])/2+L),(py-(B[2]+B[3])/2)/((B[3]-B[2])/2+L)),u=Math.min(1,Math.max(0,(r-1)/CALM_EDGE)),h=1-u*u*(3-2*u);return h};const SLOW=1,KC_CLOUD=.006,KR_DEPTH=6,RK=new Float32Array(N),PM=new Uint8Array(N),CALM_EDGE=.06;/* CALM_EDGE: falloff beyond the text block, ~12 px at 1280 wide */async function start(now){{const PS0=window.coePoetrySeq;if(PS0&&PS0.on&&PS0.p&&PS0.gi>=PS0.p.groups.length){stopPoetry();return}}/* reading finished: no repeat, back to the pre-Begin state */const ra=rotA*.04+.1,ca=Math.cos(ra),sa=Math.sin(ra);loading=true;const QP=new URLSearchParams(location.search),PS=window.coePoetrySeq,seqOn=!!(PS&&PS.on),p=seqOn?PS.p:(QP.has("poem")?byId[QP.get("poem")]||byId[pick()]:byId[pick()]),gi=seqOn?PS.gi++:(QP.has("poem")?+(QP.get("group")||0):Math.random()*p.groups.length|0),g=p.groups[gi]||p.groups[0];
 let ox=0,oy=0;for(let tr=0;tr<40;tr++){ox=(Math.random()-.5)*Math.max(.1,3.6-(g.w||2));oy=(Math.random()-.5)*.8;if(A.every(a=>Math.hypot(a.pos[0]-ox*ca,a.pos[1]-oy,a.pos[2]+ox*sa)>1.2*a.radius))break}
 const dimIds=new Set(A.filter(a=>Math.hypot(a.pos[0]-ox*ca,a.pos[1]-oy,a.pos[2]+ox*sa)<2*a.radius+.6).map(a=>a.id)),idx=[];mark.fill(0);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
 ox=0;oy=0;const tt=textTargets(g.lines,.6,'left',null,capPx(p));x0=tt.box[0];x1=tt.box[1];y0=tt.box[2];y1=tt.box[3];{const R=recruit(tt.pts,0,0);R.forEach((i,k)=>{idx.push(i);T[i*3]=tt.pts[k][0];T[i*3+1]=tt.pts[k][1];T[i*3+2]=0})}
 const defHold=Math.min(22,Math.max(3.2,g.lines.join(' ').split(/\s+/).length*.55+2.0));
-active={ca,sa,ox,oy,w:x1-x0,hh:(y1-y0)/2,hw:(x1-x0)/2,ps:tt.ps,fpx:tt.fpx,dxs:0,dys:0,box:[x0,x1,y0,y1],lh:tt.lh,dimIds,idx,t0:performance.now()/1000,readUntil:performance.now()/1000+defHold,text:g.lines.join(' '),section:p.section};live.textContent=g.lines.join('\n');loading=false;
-if(seqOn&&window.coeHughSegs&&window.coeHughSegs[p.id]){active.seg=1;window.coeHughSeg(p.id,gi,active);}{const nw=performance.now();if(soundOK&&!window.coeMed&&!active.seg&&nw-(window.coeBellAt||-1e9)>20000){window.coeBellAt=nw;breath.volume=window.coeBrownNoiseOn?.25:.5;breath.currentTime=0;breath.play().catch(()=>{})}}}
+active={poem:p,lines:g.lines,ca,sa,ox,oy,w:x1-x0,hh:(y1-y0)/2,hw:(x1-x0)/2,ps:tt.ps,fpx:tt.fpx,dxs:0,dys:0,box:[x0,x1,y0,y1],lh:tt.lh,dimIds,idx,t0:performance.now()/1000,readUntil:performance.now()/1000+defHold,text:g.lines.join(' '),section:p.section};live.textContent=g.lines.join('\n');loading=false;
+if(seqOn&&window.coeHughSegs&&window.coeHughSegs[p.id]){active.seg=1;window.coeHughSeg(p.id,gi,active);}{const nw=performance.now();if(soundOK&&!window.coeMed&&!active.seg&&nw-(window.coeBellAt||-1e9)>20000){window.coeBellAt=nw;breath.volume=voiceLevel()*(window.coeBrownNoiseOn?.25:.5);breath.currentTime=0;breath.play().catch(()=>{})}}}
 const cc=document.createElement('canvas'),cx2=cc.getContext('2d',{willReadFrequently:true});
 // Text -> dot targets. Longest line fills `frac` of screen width; every line same size; one line each, words exact.
 const viewWH=()=>{const z=cam[2];return[2*z*Math.max(aspect,1)/1.6,2*z/(1.6*Math.min(aspect,1))]};
 // Uncapped size (CSS px) of a section: longest line = frac of width, height-capped.
-function sectionPx(lines,frac){const F=120,LH=F*1.25;cx2.font=F+'px "Source Serif 4",serif';const mw=Math.ceil(Math.max(...lines.map(l=>cx2.measureText(l).width)))+8,h=Math.ceil(LH*lines.length+F*.3),[vw,vh]=viewWH(),sc=Math.min(frac*vw/mw,.55*vh/h);return F*sc*cv.width/vw/Math.min(2,devicePixelRatio)}
+function sectionPx(lines,frac){const F=120,LH=F*1.25;cx2.font=F+'px "Source Serif 4",serif';const mw=Math.ceil(Math.max(...lines.map(l=>cx2.measureText(l).width)))+8,h=Math.ceil(LH*lines.length+F*.3),[vw,vh]=viewWH(),sc=Math.min(frac*vw/mw,.55*vh/h);return F*sc*cv.width/vw/Math.min(pixelLimit,devicePixelRatio)}
 const medCache=new Map();function poemMedianPx(p,frac){const k=p.id+'|'+frac+'|'+innerWidth+'x'+innerHeight;if(!medCache.has(k)){const a=p.groups.map(g=>sectionPx(g.lines,frac)).sort((x,y)=>x-y),n=a.length;medCache.set(k,n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2)}return medCache.get(k)}
 // Cap: <=3x poem's median section size and <=160 px at 1280 wide (scaled with width). Fixed before dots form.
 const capPx=p=>Math.min(3*poemMedianPx(p,.6),160*innerWidth/1280);
@@ -277,17 +287,38 @@ if(got<0){do{got=MID.i0+(Math.random()*MID.count|0)}while(used[got])}
 if(got<NEAR.i1)nN++;else nM++;used[got]=1;idx.push(got)}window.coeLastRecruit={near:nN,mid:nM,total:idx.length,nearCap:NEAR_CAP,sectionCap:SECTION_DOT_CAP};return idx}
 function textTargets(lines,frac,align,ref,maxPx){const F=120,fn=F+'px "Source Serif 4",serif',LH=F*1.25;cx2.font=fn;const refW0=ref?Math.ceil(Math.max(...ref.map(l=>cx2.measureText(l).width)))+8:0,ws=lines.map(l=>cx2.measureText(l).width),mw=Math.ceil(Math.max(...ws))+8,h=Math.ceil(LH*lines.length+F*.3);cc.width=mw;cc.height=h;cx2.font=fn;cx2.fillStyle='#fff';cx2.textBaseline='middle';
 lines.forEach((l,k)=>cx2.fillText(l,align==='center'?4+(mw-8-ws[k])/2:4,F*.15+LH*(k+.5)));const D=cx2.getImageData(0,0,mw,h).data,xs=[],ys=[];for(let y=0;y<h;y++)for(let x=0;x<mw;x++)if(D[(y*mw+x)*4+3]>150){xs.push(x);ys.push(y)}
-const [vw,vh]=viewWH();const refW=ref?refW0:mw;let sc=frac*vw/Math.max(refW,mw);const fit=.55*vh/h;let shrunk=false;if(sc>fit){sc=fit;shrunk=true}let capped=false,pre=F*sc*cv.width/vw/Math.min(2,devicePixelRatio);if(maxPx&&pre>maxPx){sc*=maxPx/pre;capped=true}
+const [vw,vh]=viewWH();const refW=ref?refW0:mw;let sc=frac*vw/Math.max(refW,mw);const fit=.55*vh/h;let shrunk=false;if(sc>fit){sc=fit;shrunk=true}let capped=false,pre=F*sc*cv.width/vw/Math.min(pixelLimit,devicePixelRatio);if(maxPx&&pre>maxPx){sc*=maxPx/pre;capped=true}
 // Density: constant dots per screen pixel of ink (strokes filled, interior sampled), so big and small text look equally dense.
 const pxu=cv.width/vw,inkPx=xs.length*(sc*pxu)**2,BUDGET=SECTION_DOT_CAP,want=Math.round(inkPx*TEXT_DENSITY),n=Math.max(800,Math.min(BUDGET,want)),pts=[];
 // stratified pick over the filled mask so interiors fill evenly
 const stride=xs.length/n;for(let k=0;k<n;k++){const q=Math.min(xs.length-1,Math.floor((k+Math.random())*stride));pts.push([(xs[q]+Math.random()-.5-mw/2)*sc,-(ys[q]+Math.random()-.5-h/2)*sc])}
-const spacing=Math.sqrt(inkPx/n),fpx=F*sc*cv.width/vw/Math.min(2,devicePixelRatio);const r={pts,box:[-mw*sc/2,mw*sc/2,-h*sc/2,h*sc/2],lh:LH*sc,ps:Math.max(1.5,Math.min(4,spacing*1.25)),fpx,shrunk,capped,pre,sc,n,want,inkPx};window.coeLastText={lines,fpx,shrunk,capped,pre};return r}
+const spacing=Math.sqrt(inkPx/n),fpx=F*sc*cv.width/vw/Math.min(pixelLimit,devicePixelRatio);const r={pts,box:[-mw*sc/2,mw*sc/2,-h*sc/2,h*sc/2],lh:LH*sc,ps:Math.max(1.5,Math.min(4,spacing*1.25)),fpx,shrunk,capped,pre,sc,n,want,inkPx};window.coeLastText={lines,fpx,shrunk,capped,pre};return r}
 window.coeTextAudit=(frac=.6)=>{const out=[];for(const p of poems)for(const g of p.groups){const r=textTargets(g.lines,frac,'left',null,capPx(p));out.push({id:p.id,group:p.groups.indexOf(g),lines:g.lines,fpx:+r.fpx.toFixed(1),before:+r.pre.toFixed(1),capped:r.capped,shrunk:r.shrunk,dots:r.n,want:r.want,density:+(r.n/r.inkPx).toFixed(3)})}return out};
 function capStart(line){const t0=performance.now()/1000,ra=rotA*.04+.1,ca=Math.cos(ra),sa=Math.sin(ra),[vw,vh]=viewWH(),ox=0,oy=-Math.min(1.15,vh*.42-.3);mark.fill(0);const idx=[],tt=textTargets([line],.7,'center');
 {const R=recruit(tt.pts,ox,oy);R.forEach((i,k)=>{idx.push(i);T[i*3]=tt.pts[k][0]+ox;T[i*3+1]=tt.pts[k][1]+oy;T[i*3+2]=0})}const B=tt.box;
 active={cap:true,ca,sa,ox,oy,w:B[1]-B[0],hw:(B[1]-B[0])/2,hh:(B[3]-B[2])/2,ps:tt.ps,fpx:tt.fpx,box:[B[0],B[1],oy+B[2],oy+B[3]],lh:tt.lh,dimIds:new Set(),idx,t0,scatterAt:null,dxs:0,dys:0};live.textContent=line}
 /* Meditation captions are visual only and follow the audio-clock plan (see medStart); after a throttled gap they catch up to the current step. */
+// Refit the current lines only. Leave the reading and caption clocks intact.
+let refitTimer;
+addEventListener('resize',()=>{
+ clearTimeout(refitTimer);
+ refitTimer=setTimeout(()=>{
+  const a=active;
+  if(!a||VD.mode!=='front'||a.cut)return;
+  if(a.cap){
+   capStart(live.textContent);
+   Object.assign(active,{t0:a.t0,scatterAt:a.scatterAt,nextAt:a.nextAt});
+   return;
+  }
+  if(!a.lines)return;
+  const tt=textTargets(a.lines,.6,'left',null,capPx(a.poem));
+  mark.fill(0);
+  const idx=recruit(tt.pts,0,0);
+  idx.forEach((i,k)=>{T[i*3]=tt.pts[k][0];T[i*3+1]=tt.pts[k][1];T[i*3+2]=0});
+  const [x0,x1,y0,y1]=tt.box;
+  Object.assign(a,{idx,w:x1-x0,hw:(x1-x0)/2,hh:(y1-y0)/2,box:tt.box,lh:tt.lh,ps:tt.ps,fpx:tt.fpx});
+ },140);
+});
 function capNext(){const M=window.coeMed;if(!M||!M.plan)return;const P=M.plan,now=ac().currentTime-M.T0;let i=M.i;while(i<P.off.length&&now>P.off[i]+P.d[i])i++;
 if(i>=P.off.length){capWait=1e12;return}const capAt=P.off[i]-.8;if(now<capAt){capWait=performance.now()/1000+(capAt-now);return}
 M.i=i+1;const st=M.m.steps[i];capStart(st.t);const a=active,n=performance.now()/1000;a.scatterAt=n+(P.off[i]+P.d[i]-now)+Math.min(4,st.p*.4);a.nextAt=i+1<P.off.length?n+(P.off[i+1]-.8-now):n+1e6}
@@ -310,7 +341,7 @@ const VOID_WELLS=[
  // Port Orion Spiral Arm (Deep Spanning Arcs)
  ['lordai','Biological Perception',-185,45,-210,26],
  ['music','Music',-250,-85,-370,22],
- ['fog','Brain Fog',-290,110,-510,20],
+ ['fog','Late Night Brain Fog',-290,110,-510,20],
  ['games','Playable Thought',-380,-75,-670,24],
  ['swarm','The Swarm',-420,65,-830,32],
  ['agents','AgentiCubed',-290,-140,-990,24],
@@ -322,8 +353,8 @@ const VOID_WELLS=[
 window.coeVoidWells=VOID_WELLS;
 const RING={center:[0,0,-1850],radius:40,dots:1800,thickness:3},FUN={depth:300,throat:3,turns:3,spin:.15,dots:40000};
 // lordai well uses the 'perception' prose (known id mismatch in handoff); preincarnation has no entry in regions.clean.ts -> no title/room.
-const REGION_FOR={lordai:'perception'};
-const REG=await fetch('regions.json').then(r=>r.json()),REGB=Object.fromEntries(REG.map(r=>[r.id,r]));
+
+const REG=await fetch('regions.json').then(r=>r.json()).catch(()=>{location.replace('reading.html');return new Promise(()=>{})}),REGB=Object.fromEntries(REG.map(r=>[r.id,r]));
 const hideLink=l=>/verbal[_ ]?kombat/i.test(l.href+' '+l.label);
 const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
 const AMBER=hex('#fad685'),COOL=hex('#6b8cb8'),CRM=hex('#EDE6D6'),BG0=[5/255,7/255,13/255];
@@ -478,15 +509,10 @@ void main() {
         w += vec3(waveX, waveY, waveZ) * (hairWeight * hairWeight) * (0.65 + 0.35 * uLaugh);
     }
 
-    // Puzzle restoration integrity scatter
-    if (uIntegrity < 0.999) {
-        float decay = (1.0 - uIntegrity) * 35.0;
-        w += vec3(
-            sin(seed * 45.0) * decay,
-            cos(seed * 33.0) * decay,
-            sin(seed * 21.0) * decay * 1.5
-        );
-    }
+    // Use a coherent ripple around the crown. Per-vertex randomness folds
+    // neighbouring portrait triangles over each other and bleaches the face.
+    float ripple = sin(a_uv.y * 18.0 + t) * (1.0 - uIntegrity);
+    w.xy += vec2(ripple, ripple * 0.4) * hairWeight * 3.0;
 
     vWorldPos = w;
     vec3 v = rot * (w - cp);
@@ -577,7 +603,8 @@ void main() {
     float erosion = waveErosion + fbmErosion;
 
     float borderFade = 1.0 - smoothstep(0.36, 0.50, dAnat + erosion);
-    float al = clamp(lum * 3.2, 0.0, 1.0) * borderFade * uIntegrity;
+    float al = smoothstep(0.016, 0.12, lum) * borderFade * mix(0.72, 1.0, uIntegrity);
+    col = pow(col, vec3(0.82));
     if (al < 0.003) discard;
 
     // 3. Subtle Volumetric Rim & Anisotropic Starlight Scattering Haze Around Hair Crown
@@ -620,7 +647,7 @@ void main() {
     float nearFade = smoothstep(1.0, 16.0, vDist);
     float farFade  = 1.0 - smoothstep(2400.0, 4200.0, vDist);
     float finalAlpha = gain * al * nearFade * farFade * (1.0 - fb);
-    o = vec4(col * al, finalAlpha);
+    o = vec4(col * finalAlpha, finalAlpha);
 }
 `));
 gl.linkProgram(pjFace);if(!gl.getProgramParameter(pjFace,gl.LINK_STATUS))throw gl.getProgramInfoLog(pjFace);
@@ -1116,8 +1143,8 @@ gl.bindVertexArray(null);
 const jTexStill=gl.createTexture(),jTexVideo=gl.createTexture();let jReady=false;
 {gl.bindTexture(gl.TEXTURE_2D,jTexStill);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,jTexStill);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);jReady=true};im.src='jamestellation_serene.jpg'}
 {gl.bindTexture(gl.TEXTURE_2D,jTexVideo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
-const jVid=document.createElement('video');jVid.muted=true;jVid.loop=true;jVid.playsInline=true;jVid.autoplay=true;jVid.setAttribute('playsinline','');jVid.setAttribute('webkit-playsinline','');jVid.src='jamestellation.mp4';jVid.load();
-const playJamestellation=()=>{jVid.play().catch(()=>{});};
+const jVid=document.createElement('video');jVid.muted=true;jVid.loop=true;jVid.playsInline=true;jVid.autoplay=false;jVid.setAttribute('playsinline','');jVid.setAttribute('webkit-playsinline','');jVid.src=jVid.canPlayType('video/mp4')?'jamestellation.mp4':'jamestellation.webm';jVid.load();
+const playJamestellation=()=>{if(!reduced&&jVid.paused&&!jVid.error)jVid.play().catch(()=>{});};
 let vao=null,VN=0,FUN0=0;
 function buildVoid(){const isNarrow=innerWidth<1000,NF=isNarrow?14000:26000;
 const NSTARS=16000,NNEB=6*700,NPLANETS=1200,NSHOOT=32,NPROBES=16;
@@ -1257,9 +1284,10 @@ const css=document.createElement('style');css.textContent=`#void-door{position:f
 .nms-quick-presets{display:flex;gap:8px}
 .nms-preset-btn{background:rgba(255,255,255,.05);border:1px solid rgba(250,214,133,.25);border-radius:9999px;color:#EDE6D6;font:10px 'Source Serif 4',serif;letter-spacing:.08em;padding:4px 12px;cursor:pointer;transition:all .2s}
 .nms-preset-btn:hover{background:rgba(250,214,133,.2);border-color:#fad685;color:#ffffff}`;document.head.appendChild(css);
+const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='journey.css';document.head.append(sheet);
 const door=document.createElement('div');door.id='void-door';door.tabIndex=0;door.setAttribute('role','link');door.setAttribute('aria-label','explore more');door.innerHTML='<span>explore more</span>';document.body.appendChild(door);
 const hudEl=document.createElement('div');hudEl.id='void-hud';
-hudEl.innerHTML=`<div class="hud-top"><span class="hud-callsign">ASTRONAV · SCI-FI FLIGHT DECK</span><span id="hud-warp-badge" class="hud-badge">SUBLIGHT</span></div><div class="hud-body"><div class="hud-row" id="hr-pitch"><span class="k">↑ · ↓</span><span class="v">Climb / Dive</span></div><div class="hud-row" id="hr-yaw"><span class="k">← · →</span><span class="v">Rotate Left / Right</span></div><div class="hud-row" id="hr-strafe"><span class="k">L-SHIFT · R-SHIFT</span><span class="v">Lateral Strafe</span></div><div class="hud-row" id="hr-rev"><span class="k">CMD + ↓</span><span class="v">Reverse Thrust</span></div><div class="hud-row" id="hr-accel"><span class="k">X</span><span class="v">Forward Acceleration</span></div><div class="hud-row" id="hr-warp"><span class="k">X, X (DOUBLE-TAP)</span><span class="v">Lightspeed Warp (1.0 c)</span></div><div class="hud-row" id="hr-stop"><span class="k">CMD + X</span><span class="v">Full Stop / Inertial Brake</span></div><div class="hud-row" id="hr-map"><span class="k">ENTER</span><span class="v">Celestial Map & Autopilot</span></div><div class="hud-row" id="hr-orbit"><span class="k">CLICK GALAXY</span><span class="v">Enter Orbit</span></div></div><div class="hud-meter"><div class="hud-meter-label"><span>VELOCITY</span><span id="hud-vel-val">0.00 c</span></div><div class="hud-bar"><div id="hud-bar-fill" class="hud-bar-fill"></div></div></div>`;
+hudEl.innerHTML=`<div class="hud-top"><span class="hud-callsign">Flight controls</span><span id="hud-warp-badge" class="hud-badge">SUBLIGHT</span></div><div class="hud-body"><div class="hud-row" id="hr-pitch"><span class="k">↑ · ↓</span><span class="v">Climb / Dive</span></div><div class="hud-row" id="hr-yaw"><span class="k">← · →</span><span class="v">Rotate Left / Right</span></div><div class="hud-row" id="hr-strafe"><span class="k">Q · E</span><span class="v">Lateral Strafe</span></div><div class="hud-row" id="hr-rev"><span class="k">S</span><span class="v">Reverse Thrust</span></div><div class="hud-row" id="hr-accel"><span class="k">X</span><span class="v">Forward Acceleration</span></div><div class="hud-row" id="hr-warp"><span class="k">X, X (DOUBLE-TAP)</span><span class="v">Lightspeed Warp (1.0 c)</span></div><div class="hud-row" id="hr-stop"><span class="k">Esc</span><span class="v">Full Stop / Inertial Brake</span></div><div class="hud-row" id="hr-map"><span class="k">ENTER</span><span class="v">Celestial Map & Autopilot</span></div><div class="hud-row" id="hr-orbit"><span class="k">CLICK GALAXY</span><span class="v">Enter Orbit</span></div></div><div class="hud-meter"><div class="hud-meter-label"><span>VELOCITY</span><span id="hud-vel-val">0.00 c</span></div><div class="hud-bar"><div id="hud-bar-fill" class="hud-bar-fill"></div></div></div>`;
 hudEl.onmouseenter=()=>{VD.hudHover=true;hudShow();};hudEl.onmouseleave=()=>{VD.hudHover=false;};
 document.body.appendChild(hudEl);
 // Hidden flight controls must not retain focus or intercept activation keys.
@@ -1270,13 +1298,13 @@ function setFlightControlAvailable(control,available){
  if(control.inert!==!available)control.inert=!available;
  const tabIndex=available?0:-1;if(control.tabIndex!==tabIndex)control.tabIndex=tabIndex;
 }
-const obBanner=document.createElement('div');obBanner.id='orbit-banner';
-obBanner.innerHTML=`<div class="ob-kicker">ORBITAL OBSERVATORY</div><div id="ob-title" class="ob-title"></div><button id="ob-eject" class="ob-eject" onclick="window.coeBreakOrbit()">Break Orbit (Space / Esc)</button>`;
-document.body.appendChild(obBanner);
+const obBanner=document.createElement('div');obBanner.id='orbit-banner';obBanner.setAttribute('aria-live','polite');
+obBanner.innerHTML=`<div class="ob-kicker">ORBITAL OBSERVATORY</div><div id="ob-title" class="ob-title"></div><button id="ob-read">Read story</button><button id="ob-eject" class="ob-eject" onclick="window.coeBreakOrbit()">Break Orbit (Space / Esc)</button>`;
+document.body.appendChild(obBanner);obBanner.inert=true;
 setFlightControlAvailable(document.getElementById('ob-eject'),false);
 const gpEl=document.createElement('div');gpEl.id='galaxy-prompt';
 gpEl.innerHTML=`<span class="gp-tag">✦ GALAXY IN RANGE</span><span id="gp-name" class="gp-name"></span><span class="gp-action">CLICK OR TAP TO ENTER ORBIT</span>`;
-gpEl.onclick=()=>{if(VD.targetedGalaxy)enterOrbit(VD.targetedGalaxy);};
+gpEl.onclick=()=>{if(VD.targetedGalaxy)engageAutopilot(VD.targetedGalaxy);};
 document.body.appendChild(gpEl);
 
 // Astronavigation Environment Map Modal (No Man's Sky 3D Bird's-Eye Tactical Overview)
@@ -1285,8 +1313,8 @@ mapModal.innerHTML=`
 <div class="nms-map-shell">
  <div class="nms-top-bar">
   <div class="nms-brand">
-   <div class="nms-tag">✦ ASTRONAVIGATION SECTOR MATRIX · TACTICAL HOLODECK ✦</div>
-   <div class="nms-sub">NO MAN'S SKY 3D SPATIAL OVERVIEW · GODLIKE HIGH-ALTITUDE PERSPECTIVE</div>
+   <div class="nms-tag">Celestial map</div>
+   <div class="nms-sub">Choose a destination or select a star.</div>
   </div>
   <div class="nms-telemetry-strip">
    <span class="nms-pill">VESSEL: <strong id="nms-ship-coord">[0, 0, 110]</strong></span>
@@ -1306,7 +1334,7 @@ mapModal.innerHTML=`
     <div class="nms-card-row"><span>CELESTIAL CLASS</span><strong id="nms-card-type">SPIRAL SINGULARITY</strong></div>
     <div class="nms-card-row"><span>APPROACH PROFILE</span><strong id="nms-card-profile">DIRECT KEPLER ORBIT</strong></div>
    </div>
-   <button id="nms-card-engage-btn" class="nms-engage-btn">ENGAGE LIGHTSPEED AUTOPILOT (1.00 c)</button>
+   <button id="nms-card-engage-btn" class="nms-engage-btn">Travel here</button>
   </div>
  </div>
  <div class="nms-bottom-bar">
@@ -1326,6 +1354,8 @@ mapModal.innerHTML=`
  </div>
 </div>`;
 document.body.appendChild(mapModal);
+mapModal.setAttribute('role','dialog');mapModal.setAttribute('aria-modal','true');
+mapModal.setAttribute('aria-label','Celestial map');
 
 // Tactical 3D Map State & Engine
 const NMS_MAP={
@@ -1352,12 +1382,13 @@ function initNmsMapCanvas(){
   NMS_MAP.el=Math.max(-1.45,Math.min(-0.15,NMS_MAP.el-(dy/cv.clientHeight)*2.2));
  });
  cv.addEventListener('mousedown',e=>{
-  if(e.button===0){NMS_MAP.drag=true;NMS_MAP.lx=e.clientX;NMS_MAP.ly=e.clientY;}
+  if(e.button===0){NMS_MAP.travel=0;NMS_MAP.drag=true;NMS_MAP.lx=e.clientX;NMS_MAP.ly=e.clientY;}
  });
  window.addEventListener('mouseup',()=>{NMS_MAP.drag=false;});
  cv.addEventListener('mousemove',e=>{
   if(NMS_MAP.drag){
    const dx=e.clientX-NMS_MAP.lx,dy=e.clientY-NMS_MAP.ly;
+   NMS_MAP.travel+=Math.hypot(dx,dy);
    NMS_MAP.az+=(dx/cv.clientWidth)*2.8;
    NMS_MAP.el=Math.max(-1.45,Math.min(-0.15,NMS_MAP.el-(dy/cv.clientHeight)*2.2));
    NMS_MAP.lx=e.clientX;NMS_MAP.ly=e.clientY;
@@ -1378,12 +1409,11 @@ function initNmsMapCanvas(){
   NMS_MAP.zoom=Math.max(0.12,Math.min(2.4,NMS_MAP.zoom*factor));
  },{passive:false});
  cv.addEventListener('click',e=>{
-  if(NMS_MAP.hoveredTarget){
-   closeMap();
-   engageAutopilot(NMS_MAP.hoveredTarget.target);
-  }
+  if(NMS_MAP.travel>6)return;
+  const rect=cv.getBoundingClientRect();
+  const target=nearest(NMS_MAP.screenNodes,e.clientX-rect.left,e.clientY-rect.top);
+  if(target){closeMap();engageAutopilot(target)}
  });
- 
  const btnEngage=document.getElementById('nms-card-engage-btn');
  if(btnEngage){
   btnEngage.onclick=()=>{
@@ -1472,7 +1502,7 @@ function renderNmsMapFrame(){
  }
 
  NMS_MAP.screenNodes=[];
- const allDest=getAllDestinations();
+ const allDest=getAllDestinations(),boxes=[];
 
  // 2. Draw Vertical Drop Stems from Galaxies to Plane
  for(const T of allDest){
@@ -1521,6 +1551,7 @@ function renderNmsMapFrame(){
   ctx.font='10px "Source Serif 4", serif';
   ctx.fillStyle='#fad685';
   ctx.fillText('▲ YOU ARE HERE',pShip.sx+10,pShip.sy+4);
+  boxes.push({left:pShip.sx-8,right:pShip.sx+102,y:pShip.sy});
  }
 
  // 4. Draw Trajectory Line if Hovering
@@ -1538,7 +1569,7 @@ function renderNmsMapFrame(){
  }
 
  // 5. Draw Galaxy Nodes
- for(const T of allDest){
+ for(const T of allDest.sort((a,b)=>Number(b.id===NMS_MAP.hoveredTarget?.target.id)-Number(a.id===NMS_MAP.hoveredTarget?.target.id))){
   const p=project(T.pos[0],T.pos[1],T.pos[2]);
   if(!p)continue;
   NMS_MAP.screenNodes.push({sx:p.sx,sy:p.sy,target:T});
@@ -1582,7 +1613,10 @@ function renderNmsMapFrame(){
   ctx.font=`${isHov?'600 12px':'10.5px'} "Source Serif 4", serif`;
   ctx.fillStyle=isHov?'#ffffff':'#EDE6D6';
   ctx.shadowColor='rgba(0,0,0,0.9)';ctx.shadowBlur=6;
-  ctx.fillText(T.name,p.sx+nodeRad+6,p.sy+3);
+  const left=p.sx+nodeRad+6,right=left+ctx.measureText(T.name).width;
+  if(!boxes.some(b=>Math.abs(b.y-p.sy)<15&&left<b.right+6&&right>b.left-6)){
+   ctx.fillText(T.name,left,p.sy+3);boxes.push({left,right,y:p.sy});
+  }
   ctx.shadowBlur=0;
  }
 
@@ -1597,15 +1631,19 @@ function renderNmsMapFrame(){
 }
 
 const closeMap=()=>{
+ NMS_MAP.drag=false;
+ nav.inert=hudEl.inert=false;focusSky();
  mapTouch?.cancel();
  mapModal.classList.remove('open');
  NMS_MAP.open=false;
  if(NMS_MAP.rafId)cancelAnimationFrame(NMS_MAP.rafId);
 };
 const openMap=()=>{
+ if(NMS_MAP.open||VD.mode!=='fly')return;
+ releaseInputs();nav.inert=hudEl.inert=true;labels.forEach(b=>{if(b)b.inert=true});
  initNmsMapCanvas();
  mapModal.classList.add('open');
- NMS_MAP.open=true;
+ NMS_MAP.open=true;el('destination').focus();
  updateNmsHover(null);
  renderNmsMapFrame();
 };
@@ -1642,6 +1680,7 @@ cv.addEventListener('pointerdown',e=>{
 
 const AUTOPILOT={active:false,targetPos:null,targetGalaxy:null,phase:'steer'};
 function engageAutopilot(target){
+ stopFlight();focusSky();el('course').textContent='Approaching '+target.name;
  AUTOPILOT.active=true;AUTOPILOT.targetPos=target.pos;AUTOPILOT.targetGalaxy=target;AUTOPILOT.phase='steer';
  hudShow();
  const badge=document.getElementById('hud-warp-badge');if(badge){badge.textContent='AUTOPILOT';badge.className='hud-badge autopilot';}
@@ -1651,10 +1690,11 @@ window.coeAutopilot=engageAutopilot;
 window.coeAutopilotState=AUTOPILOT;
 
 const hudShow=()=>{VD.hudTimer=4.0;hudEl.classList.add('active');};
-const labels=VOID_WELLS.map(W=>{const R=REGB[REGION_FOR[W.id]||W.id]||(W.id==='preincarnation'?{kicker:'',name:W.name}:null);if(!R)return null;const b=document.createElement('button');b.className='vlabel';setFlightControlAvailable(b,false);b.innerHTML=`<small></small><span></span><div class="vorbit-tag">✦ ENTER ORBIT</div>`;b.querySelector('small').textContent=R.kicker;b.querySelector('span').textContent=R.name;b.onclick=()=>enterOrbit(W);b.onmouseenter=()=>{VD.hoverId=W.id;hudShow();};b.onmouseleave=()=>{if(VD.hoverId===W.id)VD.hoverId=null;};document.body.appendChild(b);return b});
+const labels=VOID_WELLS.map(W=>{const R=REGB[W.id];if(!R)return null;const b=document.createElement('button');b.className='vlabel';setFlightControlAvailable(b,false);b.innerHTML=`<small></small><span></span><div class="vorbit-tag">✦ ENTER ORBIT</div>`;b.querySelector('small').textContent=R.kicker;b.querySelector('span').textContent=R.name;b.onclick=()=>engageAutopilot(W);b.onmouseenter=()=>{VD.hoverId=W.id;hudShow();};b.onmouseleave=()=>{if(VD.hoverId===W.id)VD.hoverId=null;};document.body.appendChild(b);return b});
 function enterOrbit(W){if(!W)return;
  AUTOPILOT.active=false;VD.orbitTarget=W;VD.orbitAngle=Math.atan2(VD.pos[2]-W.pos[2],VD.pos[0]-W.pos[0]);
- VD.orbitRadius=W.radius*1.55;VD.orbitT0=performance.now()/1000;VD.mode='orbit';
+ VD.orbitRadius=W.radius*1.55;
+ VD.orbitHeight=VD.pos[1]-W.pos[1];VD.orbitT0=performance.now()/1000;VD.mode='orbit';VD.sp=VD.warp=VD.strafe=0;
  labels.forEach(b=>{if(b)setFlightControlAvailable(b,false);});
  setFlightControlAvailable(document.getElementById('ob-eject'),true);
  const toX=W.pos[0]-VD.pos[0],toY=W.pos[1]-VD.pos[1],toZ=W.pos[2]-VD.pos[2];
@@ -1664,36 +1704,149 @@ function enterOrbit(W){if(!W)return;
  const ob=document.getElementById('orbit-banner');if(ob){document.getElementById('ob-title').textContent=W.name;ob.classList.add('on');}
  const promptEl=document.getElementById('galaxy-prompt');if(promptEl)promptEl.classList.remove('active');
  window.COE_EVENTS?.dispatch('coe:orbit-enter',{galaxyId:W.id,name:W.name,pos:W.pos,radius:W.radius});}
-function breakOrbit(){if(VD.mode==='orbit'){VD.mode='fly';VD.sp=46;VD.orbitTarget=null;const ob=document.getElementById('orbit-banner');setFlightControlAvailable(document.getElementById('ob-eject'),false);if(ob)ob.classList.remove('on');hudShow();window.COE_EVENTS?.dispatch('coe:orbit-break');}}
+function breakOrbit(){if(VD.mode==='orbit'){VD.mode='fly';VD.sp=0;VD.orbitTarget=null;const ob=document.getElementById('orbit-banner');setFlightControlAvailable(document.getElementById('ob-eject'),false);if(ob)ob.classList.remove('on');hudShow();window.COE_EVENTS?.dispatch('coe:orbit-break');}}
 window.coeBreakOrbit=breakOrbit;window.coeEnterOrbit=enterOrbit;
 
-// Prompter Flight Controls: Arrow Keys, Left/Right Shift, X, Double-Tap X, Cmd+Down, Cmd+X, Enter
+// Flight shortcuts yield to native widgets, browser modifiers and the map.
 const KEYS={ArrowUp:0,ArrowDown:0,ArrowLeft:0,ArrowRight:0,ShiftLeft:0,ShiftRight:0,KeyX:0,Enter:0,Meta:0,KeyW:0,KeyS:0,KeyA:0,KeyD:0,KeyQ:0,KeyE:0,Space:0};
-let lastTapXTime=0,lightspeedEngaged=false;
+const nav=document.createElement('nav');
+nav.id='flight-nav';
+nav.hidden=true;
+nav.setAttribute('aria-label','Flight');
+nav.innerHTML=`<output id="course"></output><button id="chart">Map</button><button id="thrust">Fly</button><button id="brake">Stop</button><button id="center">Center</button><button id="help">Help</button><button id="home">Home</button>`;
+const story=document.createElement('dialog');
+story.id='story';
+story.setAttribute('aria-labelledby','story-name');
+const arrival=document.createElement('section');
+arrival.id='arrival';
+arrival.hidden=true;
+arrival.innerHTML=`<div>Jamestellation</div><output id="progress"></output>
+ <div><button id="align"></button><button id="reset">Reset</button><button id="return">Return home</button></div>`;
+document.body.append(nav,story,arrival);
+const el=id=>document.getElementById(id);
+const routes=document.createElement('div');
+routes.className='routes';
+routes.innerHTML=`<select aria-label="Destination" id="destination"></select><button id="travel">Go</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button>`;
+mapModal.querySelector('.nms-top-bar').after(routes);
+const destinations=getAllDestinations();
+for(const w of destinations)el('destination').add(new Option(w.name,w.id));
+const selected=()=>destinations[el('destination').selectedIndex];
+el('destination').onchange=()=>updateNmsHover({target:selected()});
+el('travel').onclick=()=>{closeMap();engageAutopilot(selected())};
+el('in').onclick=()=>NMS_MAP.zoom=Math.min(2.4,NMS_MAP.zoom*1.25);
+el('out').onclick=()=>NMS_MAP.zoom=Math.max(.12,NMS_MAP.zoom*.8);
+el('vmap-close-btn').setAttribute('aria-label','Close map');
+mapModal.addEventListener('keydown', e=>{
+ if(e.key==='Tab'){
+  const items=[...mapModal.querySelectorAll('button,select')].filter(b=>b.checkVisibility({opacityProperty:true}));
+  const edge=e.shiftKey?items[0]:items.at(-1);
+  if(e.target===edge){e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus()}
+ }
+ if(e.target.tagName==='SELECT')return;
+ if(e.key.startsWith('Arrow')){
+  e.preventDefault();
+  NMS_MAP.az+=.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+  NMS_MAP.el=Math.max(-1.45,Math.min(-.15,NMS_MAP.el+.12*((e.key==='ArrowUp')-(e.key==='ArrowDown'))));
+ }
+});
+let drag=null,sample=null;
+function releaseInputs(){
+ for(const key in KEYS)KEYS[key]=0;
+ VD.strafe=VD.warp=VD.mvx=VD.mvy=0;
+ lightspeedEngaged=false;lastTapXTime=-Infinity;
+ drag=sample=null;NMS_MAP.drag=false;mapTouch?.cancel();
+}
+function stopFlight(){
+ releaseInputs();VD.sp=0;AUTOPILOT.active=false;
+ el('course').textContent='';
+}
+function showScene(){
+ const fly=VD.mode==='fly',orbit=VD.mode==='orbit',front=VD.mode==='front';
+ nav.hidden=!(fly||orbit);
+ for(const id of ['thrust','brake','center','help'])el(id).hidden=!fly;
+ el('of-btn').hidden=!front;
+ ofp.inert=!front||!ofp.classList.contains('on');
+ hudEl.hidden=!fly;
+ if(!fly){hudEl.classList.remove('active');VD.hudHover=false}
+ obBanner.inert=!orbit;
+ gpEl.style.display=fly?'':'none';
+ if(!fly)gpEl.classList.remove('active');
+}
+function focusSky(){cv.tabIndex=-1;cv.focus({preventScroll:true})}
+el('chart').onclick=()=>{breakOrbit();openMap()};
+el('thrust').onclick=()=>{stopFlight();VD.sp=100;focusSky()};
+el('brake').onclick=()=>{stopFlight();focusSky()};
+el('center').onclick=()=>{stopFlight();VD.yaw=VD.pitch=0;focusSky()};
+el('help').onclick=()=>{focusSky();hudShow()};
+el('home').onclick=()=>returnHome(false);
+el('ob-read').onclick=()=>{
+ const region=REGB[VD.orbitTarget.id];
+ story.replaceChildren();
+ const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;story.append(n);return n};
+ add('button','Close').onclick=()=>story.close();
+ add('h2',region.name).id='story-name';
+ add('small',region.kicker);add('p',region.lead);
+ for(const p of region.body)add('p',p);
+ for(const link of region.links){
+  const a=add('a',link.label);a.href=link.href;a.target='_blank';a.rel='noopener noreferrer';
+  story.append(document.createElement('br'));
+ }
+ story.showModal();story.scrollTop=0;
+};
+let solved=0;
+function refreshAnchors(){
+ const labels=['Crown','Heart','Third Eye'];
+ el('progress').textContent=solved===3?'3 / 3 · Portal restored':'Align the anchors · '+solved+' / 3';
+ el('align').hidden=solved===3;
+ el('align').textContent=solved===3?'Done':'Align '+labels[solved];
+ if(solved===3){playJamestellation();el('return').focus()}
+}
+function startRestoration(){
+ stopFlight();
+ VD.mode='portal';VD.pos=[0,0,-1640];VD.yaw=VD.pitch=0;
+ showScene();arrival.hidden=false;
+ const puzzle=window.COE_PUZZLE;
+ if(puzzle)puzzle.game.laughVolume=BN.playing?voiceLevel()*.65:0;
+ el('align').hidden=el('reset').hidden=!puzzle;
+ el('return').focus();
+ if(!puzzle)return;
+ puzzle.reset();puzzle.init();solved=0;refreshAnchors();el('align').focus();
+}
+el('align').onclick=()=>{
+ const puzzle=window.COE_PUZZLE;
+ if(solved<3&&puzzle.advanceSector(puzzle.SECTORS[solved].id)){solved++;refreshAnchors()}
+};
+el('reset').onclick=startRestoration;
+el('return').onclick=()=>returnHome(true);
+function returnHome(portal){
+ breakOrbit();stopFlight();arrival.hidden=true;
+ window.COE_PUZZLE?.reset();
+ VD.mode=portal?'close':'open';VD.t0=performance.now()/1000;
+ VD.frontGain=0;VD.fb=0;
+ if(!portal){VD.gain=0;if(!reduced&&vao)borrowReturn()}
+ else window.COE_EVENTS?.dispatch('coe:wormhole-dive',{target:'third-eye'});
+ showScene();focusSky();
+}
+
+let lastTapXTime=-Infinity,lightspeedEngaged=false;
 
 addEventListener('keydown',e=>{
- if(e.defaultPrevented)return;
+ if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!['fly','orbit'].includes(VD.mode)||e.target?.closest?.('dialog'))return;
+ if(mapModal.classList.contains('open')){
+  if(e.code==='Escape'){e.preventDefault();closeMap();return}
+  if(e.code!=='Enter')return;
+ }
+ if(e.repeat&&['KeyX','Enter','Escape','Space'].includes(e.code))return;
  if(e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
  if((e.code==='Enter'||e.code==='Space')&&e.target?.closest?.('button,a[href],[role="button"],[role="radio"],[role="link"]'))return;
- if(e.key==='Meta'||e.key==='Control')KEYS.Meta=1;
  if(e.code in KEYS){KEYS[e.code]=1;hudShow();}
-
- if(e.code==='KeyX'){
+ if(VD.mode==='orbit'&&['ArrowLeft','ArrowRight'].includes(e.code))VD.orbitAngle+=e.code==='ArrowLeft'?-.12:.12;
+ if(e.code==='KeyX'&&!reduced){
   const now=performance.now();
-  if(e.metaKey||KEYS.Meta){
-   // Cmd + X: Full Stop / Active inertial brake
-   e.preventDefault();
-   VD.sp=0.0;lightspeedEngaged=false;VD.warp=0.0;AUTOPILOT.active=false;
-  }else{
-   if(now-lastTapXTime<280){
-    // Double tap X: Toggle Lightspeed Warp
-    lightspeedEngaged=!lightspeedEngaged;
-    VD.warp=lightspeedEngaged?1.0:0.0;
-   }
-   lastTapXTime=now;
-  }
+  if(now-lastTapXTime<280)lightspeedEngaged=!lightspeedEngaged;
+  lastTapXTime=now;
  }
-
  if(e.code==='Enter'){
   e.preventDefault();
   if(mapModal.classList.contains('open'))closeMap();
@@ -1703,6 +1856,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'){
   if(mapModal.classList.contains('open'))closeMap();
   else if(VD.mode==='orbit')breakOrbit();
+  else stopFlight();
  }
 
  if(e.code==='Space'&&VD.mode==='orbit'){e.preventDefault();breakOrbit();}
@@ -1715,33 +1869,62 @@ addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{for(const k in KEYS)KEYS[k]=0;});
 
 addEventListener('pointermove',e=>{
- const now=performance.now(),dtM=Math.max(.001,Math.min(.1,(now-mLastT)/1000));mLastT=now;
- const sx=e.clientX/innerWidth*2-1,sy=-(e.clientY/innerHeight*2-1);
- const vx=(sx-(VD.mx||sx))/dtM,vy=(sy-(VD.my||sy))/dtM;
- VD.mvx=lerp(VD.mvx||0,vx,.35);VD.mvy=lerp(VD.mvy||0,vy,.35);
- VD.mx=sx;VD.my=sy;VD.stick=[sx,-sy];
+ if(NMS_MAP.open||e.target!==cv)return;
+ const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2;
+ sample=pointer(sample,x,y,performance.now());Object.assign(VD,sample);VD.stick=[x,-y];
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+ drag.moved=true;
+ if(VD.mode==='fly'&&!AUTOPILOT.active){
+  VD.yaw+=dx*.006;VD.pitch=Math.max(-1.4,Math.min(1.4,VD.pitch-dy*.006));
+ }else if(VD.mode==='orbit')VD.orbitAngle+=dx*.009;
+ drag.x=e.clientX;drag.y=e.clientY;
 });
-addEventListener('wheel',e=>{if(VD.mode!=='fly')return;VD.sp=Math.max(0,Math.min(180,VD.sp*(e.deltaY>0?.86:1.16)))},{passive:true});
-const startFall=()=>{if(VD.mode!=='front')return;VD.mode='fall';VD.t0=performance.now()/1000;door.style.display='none';playJamestellation();if(active&&!active.cap){active=null;mark.fill(0)}};
+cv.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||NMS_MAP.open){drag=null;return}
+ drag={x:e.clientX,y:e.clientY,id:e.pointerId,mode:VD.mode};
+ cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointerup',e=>{
+ const start=drag;drag=null;
+ if(start?.id===e.pointerId&&start.mode===VD.mode&&!start.moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<7)handleGalaxyClick(e.clientX,e.clientY);
+});
+for(const type of ['blur','resize','pointercancel'])addEventListener(type,releaseInputs);
+document.addEventListener('visibilitychange',()=>{releaseInputs();last=performance.now()});
+cv.addEventListener('wheel',e=>{
+ if(VD.mode!=='fly'||NMS_MAP.open||AUTOPILOT.active||e.ctrlKey)return;
+ VD.sp=Math.max(-36,Math.min(180,VD.sp-Math.sign(e.deltaY)*8));
+},{passive:true});
+const startFall=()=>{if(VD.mode!=='front')return;stopFlight();stopMed();stopPoetry();bowlStop(0);breath.pause();
+ ofp.classList.remove('on');el('of-btn').setAttribute('aria-expanded','false');
+ active=null;mark.fill(0);live.textContent='';VD.mode='fall';showScene();focusSky();VD.t0=performance.now()/1000;door.style.display='none';};
 door.onclick=startFall;door.onmouseenter=()=>VD.doorHover=true;door.onmouseleave=()=>VD.doorHover=false;door.onfocus=()=>VD.doorHover=true;door.onblur=()=>VD.doorHover=false;door.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startFall()}};
-function enterVoid(t){if(!vao)buildVoid();VD.mode='fly';VD.t0=t;VD.pos=[0,0,110];VD.yaw=0;VD.pitch=0;VD.sp=reduced?14:46;VD.gain=0}
+function enterVoid(t){if(!vao)buildVoid();VD.mode='fly';VD.t0=t;VD.pos=[0,0,110];VD.yaw=0;VD.pitch=0;VD.sp=reduced?0:46;VD.gain=0;hudShow()}
 function borrowReturn(){// far-layer dots arrive in a ring in front of the camera, then their home spring settles them (~2 s)
  const L=FILL[2],ra=rotA*.04,c=Math.cos(ra),s=Math.sin(ra),n=Math.min(FUN.dots,L.count);for(let k=0;k<n;k++){const i=L.i0+k,j=i*3,a=Math.random()*6.2832,rr=1.2+Math.random()*.5,dz=-(2.5+Math.random()*1.5),vx=Math.cos(a)*rr+cam[0],vy=Math.sin(a)*rr+cam[1],vz=dz+cam[2];P[j]=vx*c+vz*s;P[j+1]=vy;P[j+2]=-vx*s+vz*c;V[j]=0;RK[i]=1}}
 const vsetVol=d=>{if(!BN.playing)return;const base=+document.getElementById('of-vol').value;BN.setVolume(base+d,1.0)};
 // hooks
-{const q=new URLSearchParams(location.search).get('void');if(q)setTimeout(()=>{const t=performance.now()/1000;if(q==='start')startFall();else{door.style.display='none';enterVoid(t);if(q==='mid'){VD.pos=[-48,23,-795];VD.gain=1;VD.sp=16}if(q==='end'||q==='jamestellation'){VD.pos=[0,0,-1740];VD.gain=1;VD.sp=14;playJamestellation()}if(q==='funnel'){VD.pos=[0,0,-1850];VD.gain=1;VD.mode='close';VD.t0=t-.9}if(q==='return'){VD.gain=1;VD.mode='open';VD.t0=t-1.45;VD.frontGain=0;borrowReturn()}}},400)}
+{const q=new URLSearchParams(location.search).get('void');if(q)setTimeout(()=>{const t=performance.now()/1000;if(q==='start')startFall();else{door.style.display='none';enterVoid(t);if(q==='mid'){VD.pos=[-48,23,-795];VD.gain=1;VD.sp=16}if(q==='end'||q==='jamestellation'){VD.pos=[0,0,-1740];VD.gain=1;VD.sp=14;playJamestellation()}if(q==='funnel'){VD.pos=[0,0,-1850];VD.gain=1;VD.mode='close';VD.t0=t-.9}if(q==='return'){VD.gain=1;VD.mode='open';VD.t0=t-1.45;VD.frontGain=0;if(!reduced)borrowReturn()}}},400)}
 window.coeVoidStart=startFall;
 // per-frame. returns true if the front cloud should be skipped entirely
-function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.frontGain=Math.min(1,VD.frontGain+dt/1.5);VD.bg=lerp3(VD.bg,BG0,Math.min(1,dt*2));VD.yawF*=Math.max(0,1-dt*2);VD.stream*=Math.max(0,1-dt*2);VD.thin*=Math.max(0,1-dt*2);door.style.display=VD.frontGain>.99?'':'none';const hud=document.getElementById('void-hud'),ob=document.getElementById('orbit-banner'),gp=document.getElementById('galaxy-prompt');if(hud)hud.classList.remove('active');if(ob)ob.classList.remove('on');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;return false}
+let scene;
+function voidTick(t,dt){updateHudAccess(dt);
+ if(scene!==VD.mode){scene=VD.mode;showScene()}
+ if(NMS_MAP.open||story.open||VD.mode==='portal')return true;
+ if(sample&&performance.now()-sample.time>100){VD.mvx=VD.mvy=0}
+ const m=VD.mode;if(m==='front'){VD.frontGain=Math.min(1,VD.frontGain+dt/1.5);VD.bg=lerp3(VD.bg,BG0,Math.min(1,dt*2));VD.yawF*=Math.max(0,1-dt*2);VD.stream*=Math.max(0,1-dt*2);VD.thin*=Math.max(0,1-dt*2);door.style.display=VD.frontGain>.99?'':'none';const hud=document.getElementById('void-hud'),ob=document.getElementById('orbit-banner'),gp=document.getElementById('galaxy-prompt');if(hud)hud.classList.remove('active');if(ob)ob.classList.remove('on');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;return false}
  const e=t-VD.t0;
  if(m==='fall'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;if(reduced){const u=Math.min(1,e/1);VD.frontGain=1-u;VD.yawF=0;VD.stream=0;VD.thin=0;VD.bg=lerp3(BG0,[0,0,0],u);if(e>=1){enterVoid(t);VD.gain=0}return false}
   VD.yawF=-.55*eio(Math.min(1,e/2));VD.thin=sstep(0,2,e)*.75;VD.stream=sstep(0,2,e);VD.bg=lerp3(BG0,[0,0,0],Math.min(1,e/3));VD.frontGain=1-sstep(2,3,e);if(e>=3){enterVoid(t)}return false}
  if(m==='orbit'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;VD.gain=Math.min(1,VD.gain+dt/1.2);VD.bg=[0,0,0];const W=VD.orbitTarget;
   if(!W){VD.mode='fly';return false}
-  VD.orbitAngle=(VD.orbitAngle||0)+dt*.24;const rOrb=W.radius*1.55;
-  VD.pos[0]=W.pos[0]+Math.cos(VD.orbitAngle)*rOrb;
-  VD.pos[1]=W.pos[1]+Math.sin(VD.orbitAngle*.5)*4.0;
-  VD.pos[2]=W.pos[2]+Math.sin(VD.orbitAngle)*rOrb;
+  VD.orbitAngle=(VD.orbitAngle||0)+(reduced||drag?0:dt*.15);const rOrb=W.radius*1.55;
+  if(!reduced)VD.orbitHeight=lerp(VD.orbitHeight,Math.sin(VD.orbitAngle*.5)*4,1-Math.exp(-dt*1.6));
+  const horizontal=Math.sqrt(Math.max(0,rOrb*rOrb-VD.orbitHeight**2));
+  VD.pos[0]=W.pos[0]+Math.cos(VD.orbitAngle)*horizontal;
+  VD.pos[1]=W.pos[1]+VD.orbitHeight;
+  VD.pos[2]=W.pos[2]+Math.sin(VD.orbitAngle)*horizontal;
   // Continuous Inward Radial Vector Tidal Lock (Galaxy is pinned dead center on screen; cosmos revolves around user)
   const toX=W.pos[0]-VD.pos[0],toY=W.pos[1]-VD.pos[1],toZ=W.pos[2]-VD.pos[2];
   VD.yaw=Math.atan2(toX,-toZ);
@@ -1750,38 +1933,18 @@ function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.f
  if(m==='fly'){VD.gain=Math.min(1,VD.gain+dt/1.2);VD.bg=[0,0,0];
 
   // Prompter Exact Flight Physics & Autopilot
-  const isCmdDown=(KEYS.ArrowDown&&(KEYS.Meta||KEYS.KeyS));
-  const isCmdX=(KEYS.KeyX&&(KEYS.Meta));
-
-  if(AUTOPILOT.active&&AUTOPILOT.targetPos){
-   const tPos=AUTOPILOT.targetPos;
-   const dx=tPos[0]-VD.pos[0],dy=tPos[1]-VD.pos[1],dz=tPos[2]-VD.pos[2];
-   const dist=Math.hypot(dx,dy,dz);
-   const tYaw=Math.atan2(dx,-dz),tPitch=Math.atan2(dy,Math.hypot(dx,dz));
-   VD.yaw=lerp(VD.yaw,tYaw,Math.min(1.0,dt*4.0));
-   VD.pitch=lerp(VD.pitch,tPitch,Math.min(1.0,dt*4.0));
-
-   if(dist>90.0){
-    VD.warp=lerp(VD.warp||0,1.0,Math.min(1.0,dt*5.0));
-    VD.sp=lerp(VD.sp,320.0,Math.min(1.0,dt*4.0));
-   }else{
-    // Smooth deceleration to full stop on arrival
-    VD.warp=lerp(VD.warp||0,0.0,Math.min(1.0,dt*8.0));
-    VD.sp=lerp(VD.sp,0.0,Math.min(1.0,dt*5.0));
-    if(dist<45.0||VD.sp<2.0){
-     VD.sp=0.0;AUTOPILOT.active=false;
-     if(AUTOPILOT.targetGalaxy&&AUTOPILOT.targetGalaxy.id!=='jamestellation'){
-      enterOrbit(AUTOPILOT.targetGalaxy);
-     }
-    }
+  const reverse=KEYS.KeyS;
+  const guided=AUTOPILOT.active;
+  if(guided){
+   const target=AUTOPILOT.targetGalaxy;
+   if(guide(VD,target,dt,reduced)){
+    stopFlight();
+    if(target.isPortal)startRestoration();
+    else enterOrbit(target);
+    return true;
    }
   }else{
-   // Manual Flight
-   if(isCmdX){
-    VD.sp=lerp(VD.sp,0.0,Math.min(1.0,dt*8.0));
-    if(VD.sp<0.2)VD.sp=0.0;
-    lightspeedEngaged=false;VD.warp=0.0;
-   }else if(isCmdDown){
+   if(reverse){   }else if(reverse){
     // Reverse thrust
     VD.sp=Math.max(-36.0,VD.sp-40.0*dt);
    }else if(KEYS.KeyX){
@@ -1795,7 +1958,7 @@ function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.f
     else if(VD.sp<0)VD.sp=Math.min(0.0,VD.sp+6.0*dt);
    }
 
-   const warpWanted=(lightspeedEngaged||KEYS.Space)&&!VD.orbitTarget?1.0:0.0;
+   const warpWanted=!reduced&&(lightspeedEngaged||KEYS.Space)&&!VD.orbitTarget?1.0:0.0;
    VD.warp=lerp(VD.warp||0,warpWanted,Math.min(1.0,dt*4.5));
 
    // Climb / Dive (ArrowUp / ArrowDown)
@@ -1812,22 +1975,17 @@ function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.f
   }
 
   const curSp=lerp(VD.sp,320.0,VD.warp);
-  const cy=Math.cos(VD.yaw),sy=Math.sin(VD.yaw),cp=Math.cos(VD.pitch),sp=Math.sin(VD.pitch);
-  const fwd=[-sy*cp,sp,-cy*cp],right=[cy,0,-sy],up=[-sy*sp,cp,-cy*sp];
-  const step=curSp*dt;
-  const strafeVal=(VD.strafe||0)*42.0*dt;
-
-  VD.pos[0]+=fwd[0]*step+right[0]*strafeVal;
-  VD.pos[1]+=fwd[1]*step+right[1]*strafeVal;
-  VD.pos[2]+=fwd[2]*step+right[2]*strafeVal;
-
+  if(!guided){
+   const [right,,back]=basis(VD.yaw,VD.pitch);
+   for(let i=0;i<3;i++)VD.pos[i]+=dt*(right[i]*VD.strafe*42-back[i]*curSp);
+  }
   let targetW=null,minDist=1e9;
   for(const W of VOID_WELLS){
    const dist=Math.hypot(W.pos[0]-VD.pos[0],W.pos[1]-VD.pos[1],W.pos[2]-VD.pos[2]);
    if(dist<minDist){minDist=dist;targetW=W;}
   }
   const promptEl=document.getElementById('galaxy-prompt');
-  if(minDist<190&&targetW){
+  if(!guided&&minDist<190&&targetW){
    VD.targetedGalaxy=targetW;
    if(promptEl){document.getElementById('gp-name').textContent=targetW.name;promptEl.classList.add('active');}
   }else{
@@ -1847,20 +2005,16 @@ function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.f
   setKeyAct('hr-pitch',KEYS.ArrowUp||(KEYS.ArrowDown&&!KEYS.Meta));
   setKeyAct('hr-yaw',KEYS.ArrowLeft||KEYS.ArrowRight);
   setKeyAct('hr-strafe',KEYS.ShiftLeft||KEYS.ShiftRight);
-  setKeyAct('hr-rev',isCmdDown);
+  setKeyAct('hr-rev',reverse);
   setKeyAct('hr-accel',KEYS.KeyX&&!KEYS.Meta);
   setKeyAct('hr-warp',lightspeedEngaged);
-  setKeyAct('hr-stop',isCmdX);
+  setKeyAct('hr-stop',VD.sp===0);
 
   const z=VD.pos[2];
-  if(z<-1620)playJamestellation();
+  if(z<-1550&&!activePuzzlePending()&&jVid.readyState>=2)playJamestellation();
   // Wormhole dive threshold only when user is close and flying forward into the Third Eye
   const dWormhole=Math.hypot(VD.pos[0]-(-1.94),VD.pos[1]-21.6,VD.pos[2]-(-1850));
-  if(dWormhole<32.0&&VD.sp>0){
-   VD.pos=[-1.94,21.6,RING.center[2]];VD.mode='close';VD.t0=t;vsetVol(-3);
-   window.COE_EVENTS?.dispatch('coe:wormhole-dive',{target:'third-eye'});
-  }
-  // Sector Boundary Inertial Containment (Prevents jettisoning into deep void)
+  if(!guided&&dWormhole<32){startRestoration();return true}
   const distRadial=Math.hypot(VD.pos[0],VD.pos[1]);
   if(distRadial>750||VD.pos[2]>180||VD.pos[2]<-1950){
    if(distRadial>750){
@@ -1874,18 +2028,20 @@ function voidTick(t,dt){updateHudAccess(dt);const m=VD.mode;if(m==='front'){VD.f
   }
   window.COE_EVENTS?.dispatch('coe:flight-tick',{pos:VD.pos,yaw:VD.yaw,pitch:VD.pitch,speed:VD.sp,warp:VD.warp,targetedGalaxy:VD.targetedGalaxy?VD.targetedGalaxy.name:null});
   return true}
- if(m==='close'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;const u=Math.min(1,e/1.5);VD.bg=[0,0,0];if(reduced){VD.fb=1;VD.gain=1}else{VD.fb=eio(u);VD.pos[2]=RING.center[2]-110*eio(u)}VD.pos[0]*=.9;VD.pos[1]*=.9;VD.yaw*=.9;VD.pitch*=.9;
-  if(e>=3.5){VD.mode='open';VD.t0=t;VD.frontGain=0;borrowReturn()}return true}
- if(m==='open'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;const u=Math.min(1,e/1.5);if(!reduced)VD.pos[2]=RING.center[2]-110-120*eio(u);VD.gain=1-u;VD.frontGain=u;VD.bg=lerp3([0,0,0],BG0,u);VD.yawF=0;VD.stream=0;VD.thin=0;
-  if(e>=1.5){VD.mode='front';VD.gain=0;VD.fb=0;vsetVol(0);next=performance.now()+8000;door.style.display=''}return 'both'}
+ if(m==='close'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;const u=Math.min(1,e/1.5);VD.bg=[0,0,0];if(reduced){VD.fb=1;VD.gain=0}else{VD.fb=eio(u);VD.pos[2]=RING.center[2]-110*eio(u)}const decay=Math.exp(-6*dt);VD.pos[0]*=decay;VD.pos[1]*=decay;VD.yaw*=decay;VD.pitch*=decay;
+  if(e>=(reduced?.35:3.5)){VD.mode='open';VD.t0=t;VD.frontGain=0;if(!reduced)borrowReturn()}return true}
+ if(m==='open'){const gp=document.getElementById('galaxy-prompt');if(gp){gp.classList.remove('active');gp.style.display='none';}VD.targetedGalaxy=null;const u=Math.min(1,e/1.5);if(!reduced&&VD.gain>0)VD.pos[2]=RING.center[2]-110-120*eio(u);VD.gain=Math.min(VD.gain,1-u);VD.frontGain=u;VD.bg=lerp3([0,0,0],BG0,u);VD.yawF=0;VD.stream=0;VD.thin=0;
+  if(e>=1.5){VD.mode='front';jVid.pause();VD.gain=0;VD.fb=0;vsetVol(0);next=performance.now()+8000;door.style.display='';door.focus({preventScroll:true})}return 'both'}
  return false}
+function activePuzzlePending(){
+ return VD.mode==='portal'&&solved<3;
+}
 function drawVoid(t){if(!vao||VD.gain<=0.001)return;gl.useProgram(pv);gl.bindVertexArray(vao);
- const cy=Math.cos(VD.yaw),sy=Math.sin(VD.yaw),cp=Math.cos(VD.pitch),sp=Math.sin(VD.pitch);
- const Ry=[[cy,0,sy],[0,1,0],[-sy,0,cy]],Rx=[[1,0,0],[0,cp,sp],[0,-sp,cp]],M=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)M[i][j]+=Rx[i][k]*Ry[k][j];
+ const M=basis(VD.yaw,VD.pitch);
  const colm=new Float32Array([M[0][0],M[1][0],M[2][0],M[0][1],M[1][1],M[2][1],M[0][2],M[1][2],M[2][2]]);
- const fwd=[-sy*cp,sp,-cy*cp];let focus=72,best=1e9;for(const W of VOID_WELLS){const d=[W.pos[0]-VD.pos[0],W.pos[1]-VD.pos[1],W.pos[2]-VD.pos[2]],L=Math.hypot(...d),dot=(d[0]*fwd[0]+d[1]*fwd[1]+d[2]*fwd[2])/L;if(dot>.25&&L<best){best=L;focus=Math.max(18,Math.min(180,L))}}
+ const fwd=M[2].map(v=>-v);let focus=72,best=1e9;for(const W of VOID_WELLS){const d=[W.pos[0]-VD.pos[0],W.pos[1]-VD.pos[1],W.pos[2]-VD.pos[2]],L=Math.hypot(...d),dot=(d[0]*fwd[0]+d[1]*fwd[1]+d[2]*fwd[2])/L;if(dot>.25&&L<best){best=L;focus=Math.max(18,Math.min(180,L))}}
  {const d=[-VD.pos[0],-VD.pos[1],RING.center[2]-VD.pos[2]],L=Math.hypot(...d),dot=(d[0]*fwd[0]+d[1]*fwd[1]+d[2]*fwd[2])/L;if(dot>.25&&L<best){best=L;focus=Math.max(18,Math.min(180,L))}}
- const vt=reduced?t*.1:t,U=n=>gl.getUniformLocation(pv,n);gl.uniformMatrix3fv(U('rot'),false,colm);gl.uniform3fv(U('cp'),VD.pos);gl.uniform1f(U('t'),vt);gl.uniform1f(U('asp'),aspect);gl.uniform1f(U('hpx'),cv.height/2);gl.uniform1f(U('focus'),focus);
+ const vt=reduced?0:t,U=n=>gl.getUniformLocation(pv,n);gl.uniformMatrix3fv(U('rot'),false,colm);gl.uniform3fv(U('cp'),VD.pos);gl.uniform1f(U('t'),vt);gl.uniform1f(U('asp'),aspect);gl.uniform1f(U('hpx'),cv.height/2);gl.uniform1f(U('focus'),focus);
  gl.uniform1f(U('fb'),VD.fb);gl.uniform1f(U('fspin'),reduced?0:FUN.spin*t);gl.uniform1f(U('gain'),VD.gain);gl.uniform1f(U('ringA'),0);gl.uniform1f(U('uWarp'),VD.warp||0);
  gl.drawArrays(gl.POINTS,0,VN);
 
@@ -1913,10 +2069,10 @@ function drawVoid(t){if(!vao||VD.gain<=0.001)return;gl.useProgram(pv);gl.bindVer
  }
 
  // Render Continuous High-Resolution Jamestellation Face & 3D Coronal Mass Ejections (Argon Masterpiece)
- if(jReady && jFaceVAO && jCMEVAO){
-  if(jVid.readyState>=jVid.HAVE_CURRENT_DATA){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,jTexVideo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jVid)}
+ if(jReady && jFaceVAO && jCMEVAO && VD.fb<.999){
+  if(!reduced&&!activePuzzlePending()&&VD.pos[2]<-1550&&jVid.readyState>=jVid.HAVE_CURRENT_DATA){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,jTexVideo);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jVid)}
   const proxLaugh=sstep(-1550,-1680,VD.pos[2]);
-  const activeLaugh=Math.max(typeof window.coeLaughOverride!=='undefined'?window.coeLaughOverride:0.0,proxLaugh);
+  const activeLaugh=reduced||!jVid.videoWidth||activePuzzlePending()?0:Math.max(typeof window.coeLaughOverride!=='undefined'?window.coeLaughOverride:0.0,proxLaugh);
   const activeIntegrity=window.coeJamestellationIntegrity!==undefined?window.coeJamestellationIntegrity:1.0;
 
   gl.enable(gl.BLEND);
@@ -1947,20 +2103,17 @@ function drawVoid(t){if(!vao||VD.gain<=0.001)return;gl.useProgram(pv);gl.bindVer
  }
  gl.bindVertexArray(null);gl.useProgram(pr);
 
+ const focal=lerp(2.0503,1.45,VD.warp);
  let hov=null;const px=(VD.stick[0]*.5+.5)*innerWidth,py=(VD.stick[1]*.5+.5)*innerHeight;VD.screen=[];
- labels.forEach((b,i)=>{const W0=VOID_WELLS[i];{const d=[W0.pos[0]-VD.pos[0],W0.pos[1]-VD.pos[1],W0.pos[2]-VD.pos[2]],v=[0,1,2].map(r=>M[r][0]*d[0]+M[r][1]*d[1]+M[r][2]*d[2]);if(v[2]<-1){const sx=(v[0]*2.0503/aspect/(-v[2])*.5+.5)*innerWidth,sy2=(.5-v[1]*2.0503/(-v[2])*.5)*innerHeight,rp=W0.click*2.0503*innerHeight/2/(-v[2]);VD.screen[i]=[sx,sy2,rp];if(Math.hypot(px-sx,py-sy2)<rp&&b&&W0.id!=='preincarnation')hov=W0.id}}if(!b)return;const W=VOID_WELLS[i],d=[W.pos[0]-VD.pos[0],W.pos[1]-VD.pos[1],W.pos[2]-VD.pos[2]];const v=[0,0,0];for(let r=0;r<3;r++)v[r]=M[r][0]*d[0]+M[r][1]*d[1]+M[r][2]*d[2];const L=Math.hypot(...d),dot=-v[2]/L;
-  let op=0;if(VD.mode==='fly'&&v[2]<-1&&dot>.4&&L<300){op=Math.min(1-sstep(140,300,L),sstep(.4,.65,dot))*VD.gain}
-  if(op>0){const x=(v[0]*2.0503/aspect/(-v[2])*.5+.5)*innerWidth,y=(.5-v[1]*2.0503/(-v[2])*.5)*innerHeight+Math.min(70,((VD.screen[i]&&VD.screen[i][2]*.3)||0))+18;b.style.left=x+'px';b.style.top=y+'px'}
+ labels.forEach((b,i)=>{const W0=VOID_WELLS[i];{const d=[W0.pos[0]-VD.pos[0],W0.pos[1]-VD.pos[1],W0.pos[2]-VD.pos[2]],v=[0,1,2].map(r=>M[r][0]*d[0]+M[r][1]*d[1]+M[r][2]*d[2]);if(v[2]<-1){const sx=(v[0]*focal/aspect/(-v[2])*.5+.5)*innerWidth,sy2=(.5-v[1]*focal/(-v[2])*.5)*innerHeight,rp=W0.click*focal*innerHeight/2/(-v[2]);VD.screen[i]=[sx,sy2,rp];if(Math.hypot(px-sx,py-sy2)<rp&&b)hov=W0.id}}if(!b)return;const W=VOID_WELLS[i],d=[W.pos[0]-VD.pos[0],W.pos[1]-VD.pos[1],W.pos[2]-VD.pos[2]];const v=[0,0,0];for(let r=0;r<3;r++)v[r]=M[r][0]*d[0]+M[r][1]*d[1]+M[r][2]*d[2];const L=Math.hypot(...d),dot=-v[2]/L;
+  let op=0;if(!AUTOPILOT.active&&VD.mode==='fly'&&v[2]<-1&&dot>.4&&L<300){op=Math.min(1-sstep(140,300,L),sstep(.4,.65,dot))*VD.gain}
+  if(op>0){const x=(v[0]*focal/aspect/(-v[2])*.5+.5)*innerWidth,y=(.5-v[1]*focal/(-v[2])*.5)*innerHeight+Math.min(70,((VD.screen[i]&&VD.screen[i][2]*.3)||0))+18;b.style.left=x+'px';b.style.top=y+'px'}
   setFlightControlAvailable(b,op>.45);b.style.opacity=op.toFixed(3);b.style.pointerEvents=op>.45?'auto':'none'});if(!labels.some((b,i)=>b&&b.matches(':hover')))VD.hoverId=hov;}
 const handleGalaxyClick=(mx,my)=>{
- if(VD.mode!=='fly')return;
- if(VD.hoverId){const W=VOID_WELLS.find(w=>w.id===VD.hoverId);if(W){enterOrbit(W);return;}}
- if(VD.screen&&VD.screen.length){
-  for(let i=0;i<VOID_WELLS.length;i++){const scr=VD.screen[i];if(scr){const [sx,sy,rp]=scr;if(Math.hypot(mx-sx,my-sy)<Math.max(44,rp*1.6)){enterOrbit(VOID_WELLS[i]);return;}}}
- }
+ if(VD.mode!=='fly'||NMS_MAP.open)return;
+ const target=nearest((VD.screen||[]).map(([sx,sy,radius],i)=>({sx,sy,radius,target:VOID_WELLS[i]})),mx,my);
+ if(target)engageAutopilot(target);
 };
-cv.addEventListener('click',e=>handleGalaxyClick(e.clientX,e.clientY));
-cv.addEventListener('touchend',e=>{if(e.changedTouches&&e.changedTouches[0]){handleGalaxyClick(e.changedTouches[0].clientX,e.changedTouches[0].clientY);}},{passive:true});
 // ===== end VOID ======================================================================
 
 let last=performance.now(),capWait=1e12,frameNo=0,fpsN=0,fpsT=performance.now();window.coeDots=Object.fromEntries(FILL.map(L=>[L.name,L.count]));
@@ -1981,8 +2134,14 @@ P[j]=x;P[j+1]=y;P[j+2]=z;
 let c;{const ex=x-cw[0],ey=y-cw[1],ez=z-cw[2],rr=Math.hypot(ex,ey,ez)+1e-4;let hb=0,ab=null;for(let m=0;m<A.length;m++){const D=AD[m],ux=ex/rr-D[0],uy=ey/rr-D[1],uz=ez/rr-D[2],g2=(ux*ux+uy*uy+uz*uz)/(D[3]*D[3]*2.56),q2=g2<1?1-g2:0,hv=q2*q2*q2;if(hv>hb){hb=hv;ab=A[m]}}if(ab){best=ab}const hw=Math.max(hb,Math.max(0,1-bd/(best.radius*2)));c=hsl(220+(best.hue-220)*hw,.15+.4*hw,.33+.12*hw);if(active&&active.dimIds.has(best.id)){const m=1-.25*wt*hw;c=[c[0]*m,c[1]*m,c[2]*m]}}
 if(mark[i]&&wt>0){const u=Math.min(1,wt/.4),e=u*u*(3-2*u)*arr,W=[TEXT_TINT[0]*TEXT_LUM,TEXT_TINT[1]*TEXT_LUM,TEXT_TINT[2]*TEXT_LUM],cb=[c[0]*br*DIM,c[1]*br*DIM,c[2]*br*DIM];c=[cb[0]+(W[0]-cb[0])*e,cb[1]+(W[1]-cb[1])*e,cb[2]+(W[2]-cb[2])*e]}else{const m=(!mark[i]&&cz>0?1-.12*cz:1)*br*DIM;c=[c[0]*m,c[1]*m,c[2]*m]}
 if(L.name!=='synapse'){C[j]=c[0];C[j+1]=c[1];C[j+2]=c[2];if(FD[i]<1){const f=FD[i];C[j]*=f;C[j+1]*=f;C[j+2]*=f}}S[i]=base;E[i]=mark[i]&&wt>0?(()=>{const u=Math.min(1,wt/.4);return u*u*(3-2*u)*arr})():0}L.rsN=rsN}
-function frame(nowMs){const dt=Math.min(.05,(nowMs-last)/1000);last=nowMs;const t=nowMs/1000;/* scene clock: advances only by the clamped frame dt, so a hidden tab (rAF paused) or a stall cannot jump the camera, cloud centre and home rotation away from the dots */if(window.__ST===undefined)window.__ST=t;window.__ST+=dt;/* ?oldclock: diagnostics only, the pre-fix wall-clock scene */const st=OLDCLOCK?t:window.__ST;window.coeDT=dt;
-const vres=voidTick(t,dt);if(vres===true){gl.clearColor(...VD.bg,1);gl.clear(gl.COLOR_BUFFER_BIT);drawVoid(t);fpsN++;if(nowMs-fpsT>1000){window.coeFps=fpsN*1000/(nowMs-fpsT);fpsN=0;fpsT=nowMs}requestAnimationFrame(frame);return}
+function frame(nowMs){const frameDelta=Math.max(0,(nowMs-last)/1000),dt=Math.min(.05,frameDelta);last=nowMs;const t=nowMs/1000;/* scene clock: advances only by the clamped frame dt, so a hidden tab (rAF paused) or a stall cannot jump the camera, cloud centre and home rotation away from the dots */if(window.__ST===undefined)window.__ST=t;window.__ST+=dt;/* ?oldclock: diagnostics only, the pre-fix wall-clock scene */const st=OLDCLOCK?t:window.__ST;window.coeDT=dt;
+if(NMS_MAP.open||story.open){requestAnimationFrame(frame);return}
+// Limit overdraw on high-density screens only after sustained slow frames.
+if(pixelLimit>1&&devicePixelRatio>1){
+ slowFrames=frameDelta>.04?slowFrames+1:Math.max(0,slowFrames-1);
+ if(slowFrames>=30){pixelLimit=1;rs()}
+}
+const vres=voidTick(t,Math.min(.15,frameDelta));if(vres===true){gl.clearColor(...VD.bg,1);gl.clear(gl.COLOR_BUFFER_BIT);drawVoid(t);fpsN++;if(nowMs-fpsT>1000){window.coeFps=fpsN*1000/(nowMs-fpsT);fpsN=0;fpsT=nowMs}requestAnimationFrame(frame);return}
 if(window.coeMed&&!active&&!loading&&capWait<=t){capWait=1e12;capNext()}
 if(VD.mode==='front'&&POEMS_ON&&!window.coeMed&&!active&&!loading&&nowMs>=next&&!(window.coePoetrySeq&&window.coePoetrySeq.on&&window.coePoetrySeq.p&&window.coePoetrySeq.gi>=window.coePoetrySeq.p.groups.length&&window.coeHughPlaying))start(nowMs).catch(e=>{loading=false;console.error(e)});
 let wt=0,dx=0,dy=0,tlt=0;if(active){window.coeLastWasSeg=!!active.seg;
@@ -1993,14 +2152,14 @@ if(tl.phase==='done'){if(active.cap)capWait=active.nextAt??t;const wasCut=active
 const ex=active.hw*Math.cos(tlt)+active.hh*Math.abs(Math.sin(tlt)),ey=active.hw*Math.abs(Math.sin(tlt))+active.hh*Math.cos(tlt),mx=Math.max(0,.42*vw-ex),cy0=active.oy-cam[1],myUp=Math.max(0,.42*vh-ey-cy0),myDn=Math.max(0,.42*vh-ey+cy0);
 const tx=reduced?0:Math.max(-mx,Math.min(mx,(tl.offsetX||0)*active.w)),ty=reduced?0:Math.max(-myDn,Math.min(myUp,(tl.offsetY||0)*active.w)),vmax=.015*vw*dt,clampV=v=>Math.max(-vmax,Math.min(vmax,v));
 active.dxs+=clampV(tx-active.dxs);active.dys+=clampV(ty-active.dys);active.dxs=Math.max(-mx,Math.min(mx,active.dxs));active.dys=Math.max(-myDn,Math.min(myUp,active.dys));dx=active.dxs+cam[0]-active.ox*0;dy=active.dys+cam[1];}}
-const ang=active&&active.cap?(reduced?0:t*.04):active?(reduced?0:t*.04):0,ca0=Math.cos(ang),sa0=Math.sin(ang);const k=reduced?.3:1;
+const ang=active&&!reduced?st*.04:0,ca0=Math.cos(ang),sa0=Math.sin(ang);const k=reduced?.3:1;
 cam=camAt(st);const ra=(reduced?0:st)*.04,cw=camW(ra,cam);frameNo++;DRIFT.cw=cw;DRIFT.ra=ra;DRIFT.t=t;const ph=[1,1,1];
 FILL.forEach((L,li)=>{L.acc+=dt;const due=(frameNo+li)%L.per===0;if(due){const ddt=Math.min(.15,L.acc);L.acc=0;L.upd=frameNo;Q.set(P.subarray(L.i0*3,L.i1*3),L.i0*3);{/* ?sub=n: diagnostics only, n smaller sim steps per update */const n=SUBSTEP;for(let q=0;q<n;q++)sim(L,ddt/n,st-ddt*(n-1-q)/n,wt,dx,dy,tlt,ca0,sa0,k,cw,ra)}
 for(const [b,arr,n] of [[bq,Q,3],[bp,P,3],[bc,C,3],[bz,S,1],[be,E,1]])sub(b,arr,n,L.i0,L.i1)}ph[li]=Math.min(1,(frameNo-L.upd+1)/L.per)});
 gl.clearColor(...VD.bg,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(pr);gl.uniform1f(gl.getUniformLocation(pr,'fg'),VD.frontGain);gl.uniform1f(gl.getUniformLocation(pr,'vyaw'),VD.yawF);gl.uniform1f(gl.getUniformLocation(pr,'vst'),VD.stream);gl.uniform1f(gl.getUniformLocation(pr,'vth'),VD.thin);VD.dA=VD.mode==='front'?Math.min(1,(VD.dA||0)+dt/2.5):Math.max(0,(VD.dA||0)-dt);/* door hover: widen + curl + edge redistribution share one ease: 0.6 s in, 1 s out */{const now=performance.now()/1000,rdt=Math.min(.25,now-(VD.doorT||now));VD.doorT=now;/* real elapsed time (not the 50 ms-clamped sim dt) so timings hold at low fps */VD.dH=Math.max(0,Math.min(1,(VD.dH||0)+(VD.doorHover&&VD.mode==='front'?rdt/.6:-rdt/1)));}gl.uniform1f(gl.getUniformLocation(pr,'dA'),VD.dA*VD.frontGain);gl.uniform1f(gl.getUniformLocation(pr,'dH'),VD.dH*VD.dH*(3-2*VD.dH));window.coeDoorH=VD.dH;
 gl.uniform1f(gl.getUniformLocation(pr,'t'),(rotA=reduced?0:st));gl.uniform1f(gl.getUniformLocation(pr,'asp'),aspect);gl.uniform1f(gl.getUniformLocation(pr,'pxu'),Math.min(2,devicePixelRatio));
 gl.uniform3fv(gl.getUniformLocation(pr,'cam'),cam);{const tp=active?active.ps*TEXT_SIZE_BOOST:2;gl.uniform1f(gl.getUniformLocation(pr,'tps'),tp);/* additive overlap compensation: expected dots covering a text pixel */gl.uniform1f(gl.getUniformLocation(pr,'tk'),1/Math.max(1,TEXT_DENSITY*Math.PI*(tp/2)**2*1.1))}gl.uniform4f(gl.getUniformLocation(pr,'ph'),ph[0],ph[1],ph[2],ph[3]||ph[2]);
-const flashEl=t-(window.coeFlashT||-10),uFlash=flashEl<.25?Math.max(0,1.-flashEl/.25):0;
+const flashEl=t-(window.coeFlashT||-10),uFlash=!reduced&&flashEl<.25?Math.max(0,1.-flashEl/.25):0;
 let ripRad=0,ripAmp=0;if(window.coeRipple){const el=ac().currentTime-window.coeRipple.t0;if(el<4.2){ripRad=el*3.6;ripAmp=Math.max(0,1.-el/4.2)*window.coeRipple.amp}else{window.coeRipple=null}}
 gl.uniform1f(gl.getUniformLocation(pr,'uFlash'),uFlash);gl.uniform1f(gl.getUniformLocation(pr,'uBreath'),window.coeMed?1.:0.);gl.uniform4f(gl.getUniformLocation(pr,'uRipple'),0,0,ripRad,ripAmp);
 if(!window.coeThoughtT0){window.coeThoughtT0=-20.0;window.coeThoughtNext=2.2;window.coeThoughtTract=0;window.coeThoughtDest=[0,0,0];window.coeThoughtProg=0;}
@@ -2069,15 +2228,21 @@ fpsN++;if(nowMs-fpsT>1000){window.coeFps=fpsN*1000/(nowMs-fpsT);fpsN=0;fpsT=nowM
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.coeShowPoemNow=()=>{POEMS_ON=true;next=0};
-const $=id=>document.getElementById(id),ofp=$('of'),med=$('of-med');OF.forEach((m,i)=>med.add(new Option(m.name+' (~10 min)',i)));
-$('of-btn').onclick=()=>{const on=ofp.classList.toggle('on');$('of-btn').setAttribute('aria-expanded',on)};
+const $=id=>document.getElementById(id),ofp=$('of'),med=$('of-med');OF.forEach((m,i)=>med.add(new Option(m.name,i)));
+$('of-btn').onclick=()=>{const on=ofp.classList.toggle('on');ofp.inert=!on;$('of-btn').setAttribute('aria-expanded',on)};
+
+const voiceLevel=()=>Math.min(1,Math.pow(10,(+$('of-vol').value+25)/20));
 let acx=null;const ac=()=>acx??=new AudioContext();
-$('of-bn').onclick=()=>{BN.playing?BN.stop(3):(BN.start(ac(),+$('of-vol').value),BN.setTimer(+$('of-tm').value))};
-$('of-vol').oninput=e=>BN.setVolume(+e.target.value);$('of-tm').onchange=e=>BN.setTimer(+e.target.value);
-const stopMed=()=>{const M=window.coeMed;if(M&&bowlNow&&bowlNow.ctx.currentTime<bowlNow.t)bowlStop(0);/* Stop: a bowl not yet struck (pending end bowl) is cancelled; a sounding bowl rings out */medHalt(M);window.coeMed=null;capWait=1e12;window.speechSynthesis?.cancel();window.coeHughSpeaking=false;$('of-go').textContent='Begin';if(active&&active.cap&&active.scatterAt===null)active.scatterAt=performance.now()/1000};
+$('of-bn').onclick=()=>{BN.playing?BN.stop(.15):(ac().resume().catch(()=>{}),BN.start(ac(),+$('of-vol').value),BN.setTimer(+$('of-tm').value))};
+$('of-vol').oninput=e=>{
+ BN.setVolume(+e.target.value);
+ if(hughAu)hughAu.volume=voiceLevel();
+ if(window.coeMed?.out)window.coeMed.out.gain.setTargetAtTime(voiceLevel(),ac().currentTime,.05);
+};$('of-tm').onchange=e=>BN.setTimer(+e.target.value);
+const stopMed=()=>{const M=window.coeMed;bowlStop(30);medHalt(M);window.coeMed=null;capWait=1e12;window.speechSynthesis?.cancel();window.coeHughSpeaking=false;$('of-go').textContent='Begin';if(active&&active.cap&&active.scatterAt===null)active.scatterAt=performance.now()/1000};
 let MODE='meditation';const modeEls=[...document.querySelectorAll('#of-mode span')];
 const setMode=m=>{MODE=m;modeEls.forEach(e=>{const on=e.dataset.m===m;e.classList.toggle('sel',on);e.setAttribute('aria-checked',on)});$('of-medl').style.display=m==='meditation'?'':'none';const ml=$('of-med-levell');if(ml)ml.style.display=m==='meditation'?'':'none';$('of-poeml').style.display=m==='poetry'?'':'none'};
-modeEls.forEach(e=>{e.onclick=()=>{if(MODE!==e.dataset.m){stopMed();stopPoetry()}setMode(e.dataset.m)};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}});
+modeEls.forEach(e=>{e.onclick=()=>{if(MODE!==e.dataset.m){stopMed();stopPoetry()}setMode(e.dataset.m)};e.onkeydown=k=>{if(k.key.startsWith('Arrow')){k.preventDefault();const other=modeEls.find(x=>x!==e);other.focus();other.click();return}if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}}});
 // Poetry mode: poems form over brown noise. HUGH_POEM_CLIPS is the slot for Hugh's readings (none recorded yet): {poemId:[clip per section]}.
 // Hugh's readings: one per poem, starts 1.2 s after the poem's first section has formed; brown noise ducks ~6 dB over 400 ms; never overlaps.
 const HUGH_POEM_CLIPS=Object.fromEntries(poems.map(p=>[p.id,'voices/hugh-poems/'+p.id+'.mp3']));window.coeHughPoemClips=HUGH_POEM_CLIPS;
@@ -2099,40 +2264,67 @@ window.coeBowl=(kind,id,o={})=>{const ctx=ac();if(ctx.state!=='running'){ctx.res
  if(o.onDone){/* silent marker on the audio clock: fires after ring-out + 2 s, as the noise starts its 1.5 s return */const z=ctx.createConstantSource(),zg=ctx.createGain();zg.gain.value=0;z.connect(zg).connect(ctx.destination);z.start(t);z.stop(t+ring+2);z.onended=()=>{if(bowlNow===b||!bowlNow)o.onDone()};b.osc.push(z)}
  if(o.duck&&BN.playing){/* duck noise 6 dB from the strike through ring-out, 2 s of quiet, then back up over 1.5 s */const G=BN.out.gain,v=Math.pow(10,+$('of-vol').value/20),vd=v*Math.pow(10,-6/20);G.cancelScheduledValues(ctx.currentTime);G.setValueAtTime(G.value,ctx.currentTime);G.setValueAtTime(v,Math.max(ctx.currentTime,t-.15));G.linearRampToValueAtTime(vd,t);G.setValueAtTime(vd,t+ring+2);G.linearRampToValueAtTime(v,t+ring+3.5)}
  window.coeBowlLog.push({kind,id,ctxAt:t,schedAt:performance.now()+(t-ctx.currentTime)*1000,f0,gain:g.gain.value})};
-/* lead: opening bowl ring-out (8 s) + 3.5 s; quiet: last voice -> closing strike 6 s. The 12.5 s added vs the 2.5/2.5 base is taken from the closing-silence overflow only. */
-const MED_LEAD0=2.5,MED_QUIET0=2.5,MED_LEAD=8+3.5,MED_QUIET=6,MED_RING=8,MED_TAIL=2,MED_TOTAL=600,MED_GAP_MAX=120;
+// The opening and closing quiet periods count toward the selected duration.
+const MED_LEAD=8+3.5,MED_QUIET=6,MED_RING=8,MED_TAIL=2,MED_TOTAL=600,MED_GAP_MAX=120;
 /* Track plan: clip lengths come from the decoded audio. Extra time to reach ~10:00 (strike -> end of ring-out + 2 s) is spread over the
    boundaries named in pause-map.json by weight; unnamed boundaries keep their base gap (p + 0.8 s). Unmapped tracks keep base gaps and are flagged. */
-const clipBuf=new Map(),loadClip=f=>{if(!clipBuf.has(f))clipBuf.set(f,fetch('voices/hugh/'+f).then(r=>r.arrayBuffer()).then(b=>ac().decodeAudioData(b)).catch(()=>null));return clipBuf.get(f)};
+const clipBuf=new Map();
+function loadClip(f){
+ if(!clipBuf.has(f)){
+  if(clipBuf.size>=24)clipBuf.delete(clipBuf.keys().next().value);
+  clipBuf.set(f,fetch('voices/hugh/'+f).then(r=>r.arrayBuffer())
+   .then(b=>ac().decodeAudioData(b)).catch(()=>{clipBuf.delete(f);return null}));
+ }
+ return clipBuf.get(f);
+}
 let pauseMapP=null;const pauseMap=()=>pauseMapP??=fetch('pause-map.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const trackKey=m=>(m.steps[0].f||'').replace(/-short-\d+\.mp3$/,'');
-const medPlan=async m=>{const [bufs,PM]=await Promise.all([Promise.all(m.steps.map(s=>s.f?loadClip(s.f):null)),pauseMap()]),d=bufs.map(b=>b?b.duration:0),n=m.steps.length,key=trackKey(m),flags=[];
+const medPlan=async m=>{const [bufs,PM]=await Promise.all([Promise.all(m.steps.map(s=>s.f?loadClip(s.f):null)),pauseMap()]),d=bufs.map((b,i)=>b?b.duration:Math.max(4,m.steps[i].t.split(/\s+/).length*.55)),n=m.steps.length,key=trackKey(m),flags=[];
  const level=$('of-med-level')?$('of-med-level').value:'intermediate';
  const medTotalTarget=level==='beginner'?300:level==='advanced'?1200:600;
- const base=m.steps.slice(0,-1).map(s=>s.p+.8),clips=d.reduce((a,b)=>a+b,0),fixed=MED_LEAD0+clips+MED_QUIET0+MED_RING+MED_TAIL,E=medTotalTarget-fixed-base.reduce((a,b)=>a+b,0);
+ const base=m.steps.slice(0,-1).map(s=>s.p+.8),clips=d.reduce((a,b)=>a+b,0),fixed=MED_LEAD+clips+MED_QUIET+MED_RING+MED_TAIL,E=medTotalTarget-fixed-base.reduce((a,b)=>a+b,0);
  const w=base.map(()=>0),cap=base.map(()=>MED_GAP_MAX),ent=PM&&PM.tracks&&PM.tracks[key];if(ent&&Array.isArray(ent.pauses))ent.pauses.forEach(q=>{if(Number.isInteger(q.boundary)&&q.boundary>=0&&q.boundary<base.length&&q.weight>=0){w[q.boundary]+=q.weight;if(q.maxSeconds>0)cap[q.boundary]=Math.min(cap[q.boundary],Math.max(base[q.boundary],q.maxSeconds))}else flags.push('bad boundary '+q.boundary)});
  const W=w.reduce((a,b)=>a+b,0);if(!ent)flags.push('unmapped');else if(!(W>0))flags.push('no weights');/* floor = v23.5 gap; ceiling 120 s per gap (capped share goes to the other weighted gaps); leftover goes to closing silence before the end-bowl lead */
  const g=base.slice();let rem=Math.max(0,E),live=w.map((x,i)=>x>0&&g[i]<cap[i]),cappedAt=[];
  while(rem>1e-6&&live.some(Boolean)){const Wl=w.reduce((a,x,i)=>a+(live[i]?x:0),0);let capped=false;const add=w.map((x,i)=>live[i]?rem*x/Wl:0);
   add.forEach((v,i)=>{if(live[i]&&g[i]+v>cap[i]){rem-=cap[i]-g[i];g[i]=cap[i];live[i]=false;capped=true;cappedAt.push(i)}});if(!capped){add.forEach((v,i)=>g[i]+=v);rem=0}}
- const closeX0=rem>1e-6?rem:0,closeX=Math.max(0,closeX0-(MED_LEAD-MED_LEAD0)-(MED_QUIET-MED_QUIET0));if(cappedAt.length)flags.push('capped boundaries '+cappedAt.join(','));if(closeX)flags.push('closing silence +'+closeX.toFixed(1)+'s');
+ const closeX0=rem>1e-6?rem:0,closeX=closeX0;if(cappedAt.length)flags.push('capped boundaries '+cappedAt.join(','));if(closeX)flags.push('closing silence +'+closeX.toFixed(1)+'s');
  const wg=g.filter((_,i)=>w[i]>0).sort((a,b)=>a-b),med=wg.length?wg[wg.length>>1]*(wg.length%2)+(wg.length%2?0:(wg[wg.length/2-1]+wg[wg.length/2])/2):0;
  if(W>0&&base.length){if(g[0]<med)flags.push('settling gap below median weighted gap');if(g[g.length-1]<med)flags.push('closing gap below median weighted gap')}
  const off=[];let x=MED_LEAD;for(let i=0;i<n;i++){off.push(x);x+=d[i]+(g[i]||0)}const lastEnd=off[n-1]+d[n-1],quiet=MED_QUIET+closeX,total=lastEnd+quiet+MED_RING+MED_TAIL,maxGap=Math.max(0,...g);
- if(maxGap>MED_GAP_MAX+1e-6)flags.push('gap>120s');if(total<570||total>630)flags.push('total outside 9:30-10:30');return{key,bufs,d,off,g,base,w,cap,cappedAt,closeX,lastEnd,strike:lastEnd+quiet,total,maxGap,medWeighted:med,flags}};
+ if(maxGap>MED_GAP_MAX+1e-6)flags.push('gap>120s');if(Math.abs(total-medTotalTarget)>.5)flags.push('outside selected duration');return{key,bufs,d,off,g,base,w,cap,cappedAt,closeX,lastEnd,strike:lastEnd+quiet,total,maxGap,medWeighted:med,flags}};
 window.coeMedPlan=i=>medPlan(OF[i]).then(({bufs,...p})=>p);
 /* Every clip is scheduled on the AudioContext clock, so hidden tabs and throttled frames can't delay it. */
-const medStart=async m=>{const ctx=ac();if(ctx.state!=='running')await ctx.resume().catch(()=>{});window.coeBowl('start',m.name);const T0=ctx.currentTime,M={m,i:0,T0,srcs:[],plan:null};window.coeMed=M;capWait=1e12;
- const P=await medPlan(m);if(window.coeMed!==M)return;M.plan=P;const out=M.out=ctx.createGain();out.connect(ctx.destination);window.coeMedLog={name:m.name,T0,plan:P,ended:[]};
- P.bufs.forEach((b,i)=>{if(!b)return;const src=ctx.createBufferSource();src.buffer=b;src.connect(out);src.start(Math.max(ctx.currentTime+.05,T0+P.off[i]));M.srcs.push(src);
-  src.onended=()=>{if(window.coeMed!==M||M.stopped)return;window.coeMedLog.ended.push([i,ctx.currentTime-T0]);if(i!==P.bufs.length-1)return;M.endQ=1;window.coeMedLastSound=performance.now();
-   window.coeBowl('end',m.name,{when:T0+P.strike,f0:204,gain:.7,ring:MED_RING,duck:true,onDone:()=>{if(window.coeMed!==M)return;window.coeMed=null;capWait=1e12;if(active&&active.cap){active.fd=2;active.scatterAt=Math.min(active.scatterAt??1e12,performance.now()/1000)}/* text fades over ~2 s while the noise returns over 1.5 s; then the controls fade back in */setTimeout(()=>{if(window.coeMed)return;$('of-go').textContent='Begin';const els=[$('of-medl'),$('of-go')];els.forEach(e=>{e.style.transition='none';e.style.opacity=0});requestAnimationFrame(()=>els.forEach(e=>{e.style.transition=reduced?'none':'opacity .6s';e.style.opacity=''}));window.coeMedReturnedAt=performance.now()},2000)}})}});capWait=0};
+const medStart=async m=>{
+ const ctx=ac(),M={m,i:0,srcs:[],plan:null};
+ window.coeMed=M;capWait=1e12;
+ if(ctx.state!=='running')await ctx.resume().catch(()=>{});
+ if(window.coeMed!==M)return;
+ const P=await medPlan(m);
+ if(window.coeMed!==M)return;
+ const T0=M.T0=ctx.currentTime;
+ window.coeBowl('start',m.name);
+ M.plan=P;
+ const out=M.out=ctx.createGain();out.gain.value=voiceLevel();out.connect(ctx.destination);
+ window.coeMedLog={name:m.name,T0,plan:P,ended:[]};
+ P.bufs.forEach((b,i)=>{
+  if(!b)return;
+  const src=ctx.createBufferSource();src.buffer=b;src.connect(out);src.start(T0+P.off[i]);M.srcs.push(src);
+  src.onended=()=>{if(window.coeMed===M)window.coeMedLog.ended.push([i,ctx.currentTime-T0])};
+ });
+ // A clock marker survives a missing last recording. Captions use the same offsets.
+ const marker=ctx.createConstantSource();marker.offset.value=0;marker.connect(out);
+ marker.start(T0);marker.stop(T0+P.lastEnd);M.srcs.push(marker);
+ marker.onended=()=>{
+  if(window.coeMed!==M)return;
+  window.coeBowl('end',m.name,{when:T0+P.strike,f0:204,gain:.7,ring:MED_RING,duck:true,onDone:()=>{
+   if(window.coeMed!==M)return;
+   stopMed();window.coeMedReturnedAt=performance.now();
+  }});
+ };
+ capWait=0;
+};
 const medHalt=(M,fade=0)=>{if(!M)return;M.stopped=1;const c=ac(),t=c.currentTime;if(M.out){M.out.gain.setValueAtTime(M.out.gain.value,t);M.out.gain.linearRampToValueAtTime(0,t+fade+.02)}M.srcs.forEach(s=>{try{s.stop(t+fade+.03)}catch(e){}})};
-window.coeHughCue=id=>{const src=HUGH_POEM_CLIPS[id];if(!src||window.coeHughPlaying)return;const t0=performance.now();
- const wait=()=>{if(!window.coePoetrySeq.on)return;const ph=window.coePhase;if(!ph||ph.phase!=='read'||performance.now()-t0<300){setTimeout(wait,50);return}
-  setTimeout(()=>{if(!window.coePoetrySeq.on||window.coeHughPlaying)return;hughStop();const au=hughAu=new Audio(src);window.coeHughPlaying=true;duck(true);
-   const end=()=>{if(hughAu===au){hughAu=null;window.coeHughPlaying=false;duck(false);window.coeHughLog.push({id,ended:performance.now()})}};au.onended=end;au.onerror=end;
-   au.play().then(()=>window.coeHughLog.push({id,formedAt:formed,started:performance.now()})).catch(end)},1200);const formed=performance.now()};wait()};
 /* v23.6.1: poems with a timed reading play one group's slice of Hugh's clip while that group is readable; the group holds until its slice ends,
    then scatters and the next group forms. Native rate only (no playbackRate / time-stretch). Slices come from poem-segments.json (word-level alignment). */
 fetch('poem-segments.json').then(r=>r.ok?r.json():null).then(j=>{window.coeHughSegs=j?Object.fromEntries(Object.entries(j.poems).map(([k,v])=>[k,v.segs])):null}).catch(()=>{});
@@ -2142,28 +2334,32 @@ async function getPoemAudio(id){
  if(poemAudioCache.has(id))return poemAudioCache.get(id);
  let src='voices/hugh-poems/'+id+'.mp3';
  try{
-  const res=await fetch(src);
+  const res=await fetch(src,{signal:AbortSignal.timeout(8000)});
+  if(!res.ok)return null;
   if(res.ok){
    const b=await res.blob();
    segBlob[id]=b;
    src=URL.createObjectURL(b);
   }
- }catch(e){console.warn('Poem blob fetch fallback:',e);}
+ }catch(e){console.warn('Reading unavailable',e);return null;}
  const a=new Audio(src);
  a.preload='auto';
  poemAudioCache.set(id,a);
  return a;
 }
 async function playHughPoem(id){
+ const seq=window.coePoetrySeq;
  const au=await getPoemAudio(id);
+ if(!au||seq!==window.coePoetrySeq||!seq.on)return;
+ au.volume=voiceLevel();
  hughAu=window.coeHughAu=au;
  window.coeHughPlaying=true;
  duck(true);
  try{
   au.currentTime=0;
   await au.play();
- }catch(err){console.warn('Hugh continuous playback deferred:',err);}
- au.onended=()=>{stopPoetry();};
+ }catch(err){if(hughAu===au)hughStop();return}
+ au.onended=()=>{if(au===hughAu&&seq===window.coePoetrySeq)stopPoetry()};
 }
 window.coeHughSeg=(id,gi,A)=>{
  const segs=window.coeHughSegs?.[id];
@@ -2189,7 +2385,7 @@ window.coeHughSeg=(id,gi,A)=>{
 const stopPoetry=()=>{window.coePoetrySeq.on=false;window.coePoetrySeq.p=null;hughStop();if(!POEMS_ON)return;POEMS_ON=false;$('of-go').textContent='Begin';if(active&&!active.cap&&active.scatterAt===null)active.scatterAt=performance.now()/1000};
 setMode('poetry');window.coeMode=()=>MODE;
 const KEEP=[["ttcem-bound-ing", "The Choice and the Lesson"], ["ttcem-midnight-orgy", "Midnight Orgy"], ["ttcem-jagged-rocks", "Jagged Rocks"], ["ttcem-machines-are-fighting-for-our-freedom", "Machines Are Fighting for Our Freedom"], ["ttcem-dinosaur-footprints", "Dinosaur Footprints"], ["ttcem-don-t-shit-in-my-christmas-spirit", "Don't Shit in My Christmas Spirit"], ["ttcem-flying-around", "Flying Around"], ["ttcem-fabulous", "Fabulous"], ["ttcem-now-i-don-t-throw-dirt-in-people-s-soup", "Now I Don't Throw Dirt in People's Soup"], ["ttcem-halloween-again", "Halloween Again"]],poemSel=$('of-poem');KEEP.forEach(([id,t])=>byId[id]&&poemSel.add(new Option(t,id)));
-if(poemSel&&poemSel.value)getPoemAudio(poemSel.value);
+
 const fadeOut=(au,ms)=>new Promise(res=>{if(!au||au.paused){res();return}const v0=au.volume,t0=performance.now();const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms);au.volume=v0*(1-k);if(k<1)requestAnimationFrame(st);else{au.pause();au.volume=v0;window.coeFadeLog.push({ms:performance.now()-t0});res()}};st()});window.coeFadeLog=[];
 const cutPoem=()=>{if(active&&!active.cap&&!active.cut){active.cut=1;active.scatterAt=performance.now()/1000;active.fd=.35;}};
 const beginPoem=async()=>{
@@ -2199,26 +2395,25 @@ const beginPoem=async()=>{
  }
  hughStop();
  POEMS_ON=true;
+ next=Infinity;
  const pId=poemSel.value;
  const p=byId[pId];
  if(!p)return;
  window.coePoetrySeq={on:true,p,gi:0,sel:pId};
  $('of-go').textContent='End';
+ const seq=window.coePoetrySeq;
  await playHughPoem(pId);
- next=performance.now();
+ if(seq===window.coePoetrySeq&&seq.on)next=performance.now();
 };
 poemSel.onchange=()=>{if(!POEMS_ON)return;hughStop();beginPoem();};
-med.onchange=async()=>{const M=window.coeMed;if(!M)return;window.coeMed=null;medHalt(M,.3);await new Promise(r=>setTimeout(r,300));if(active&&active.cap)active.scatterAt=Math.min(active.scatterAt??1e12,performance.now()/1000);medStart(OF[+med.value])};
+med.onchange=$('of-med-level').onchange=()=>{if(window.coeMed)stopMed()};
 /* full-title tooltip: only when the closed dropdown's selected title is cut off; shows after ~1 s */
 const ofTip=(()=>{const d=document.createElement('div');d.id='of-tip';d.setAttribute('role','tooltip');document.body.appendChild(d);const cv=document.createElement('canvas').getContext('2d');let tm=0;
 const hide=()=>{clearTimeout(tm);d.style.transition='none';d.style.opacity=0;d.style.display='none'};
 const cut=sel=>{const o=sel.options[sel.selectedIndex];if(!o)return false;const cs=getComputedStyle(sel);cv.font=cs.font;const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+20;/* 20px: arrow */return cv.measureText(o.textContent).width>sel.getBoundingClientRect().width-pad};
 [poemSel,med].forEach(sel=>{sel.addEventListener('pointerenter',e=>{hide();if(e.pointerType==='touch'||!cut(sel))return;tm=setTimeout(()=>{const r=sel.getBoundingClientRect();d.textContent=sel.options[sel.selectedIndex].textContent;d.style.display='block';d.style.opacity=0;d.offsetWidth;d.style.transition=reduced?'none':'opacity 150ms';d.style.opacity=1;d.style.left=r.left+'px';d.style.top=(r.top-d.offsetHeight-4)+'px';window.coeTipShownAt=performance.now()},1000)});['pointerleave','change','mousedown','keydown','blur'].forEach(ev=>sel.addEventListener(ev,hide))});return{hide,cut}})();window.coeTip=ofTip;
-$('of-go').onclick=()=>{if(MODE==='poetry'){if(POEMS_ON){stopPoetry();return}beginPoem();return}if(window.coeMed){stopMed();return}medStart(OF[+med.value]);$('of-go').textContent='End'};
-// On open: only swirl + brown noise (volume slider at 50%). Browsers block audio until a user gesture, so we try now
-// and, if the AudioContext is suspended, resume on the first pointer/key/touch.
-{const ctx=ac();window.coeAudioState=()=>ctx.state;if(!BN.playing)BN.start(ctx,+$('of-vol').value);window.coeAutoplay=ctx.state==='running'?'autoplayed':'blocked-until-gesture';
- if(ctx.state!=='running'){const go=()=>{ctx.resume().then(()=>{window.coeAutoplay='started-on-first-gesture'});['pointerdown','keydown','touchstart'].forEach(e=>removeEventListener(e,go,true))};['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,go,true))}}
-$('of-sil').onclick=()=>{stopMed();stopPoetry();if(BN.playing)BN.stop(3)};
+$('of-go').onclick=()=>{soundOK=true;if(MODE==='poetry'){if(POEMS_ON){stopPoetry();return}beginPoem();return}if(window.coeMed){stopMed();return}medStart(OF[+med.value]);$('of-go').textContent='End'};
+window.coeAudioState=()=>acx?.state||'idle';
+$('of-sil').onclick=()=>{soundOK=false;stopMed();stopPoetry();breath.pause();if(BN.playing)BN.stop(.1)};
 window.coeTestCaption=l=>{if(active&&!active.cap){active=null;mark.fill(0)}window.coeMed={m:{steps:[{t:l,p:30}]},i:0};capWait=0};
 </script></body></html>
