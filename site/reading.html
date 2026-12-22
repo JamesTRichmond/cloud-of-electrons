@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud of Electrons · Reading room</title>
+<style>
+body{max-width:39em;margin:8vh auto;padding:0 6vw;background:#05070D;color:#EDE6D6;font:18px/1.65 Georgia,serif}
+a,summary,h1{color:#fad685}summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #ede6d62b}a{margin-right:1em}
+</style>
+<main><h1>Cloud of Electrons</h1>
+<p>The field needs WebGL 2. You can read the stories here or <a href="./">try the field again</a></p>
+<noscript><a href="regions.json">Read all destination text</a></noscript>
+</main>
+<script>
+const main=document.querySelector('main');
+function add(parent,type,text){
+ const child=document.createElement(type);child.textContent=text;parent.append(child);return child;
+}
+fetch('regions.json').then(r=>r.json()).then(regions=>{
+ for(const region of regions){
+  const entry=add(main,'details','');
+  add(entry,'summary',region.name);
+  for(const p of [region.lead,...region.body])add(entry,'p',p);
+  for(const link of region.links)add(entry,'a',link.label).href=link.href;
+ }
+}).catch(()=>add(main,'p','Reconnect and reload to read the stories.'));
+</script></html>
