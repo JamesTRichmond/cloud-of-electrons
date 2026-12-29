@@ -13,6 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Regenerate and verify SSR mirrors
+        run: node tools/build_observatory_ssr.mjs
+      - name: Unit, accessibility, and Observatory contract tests
+        run: node --test tests/*.test.mjs
       - name: Meditation scheduler
         run: node test_meditation_scheduler.js
       - name: Jamestellation puzzle
