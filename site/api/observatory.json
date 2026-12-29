@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "site": "https://jamestrichmond.com",
-  "name": "Cloud of Electrons Observatory",
+  "name": "Cloud of Electrons Observatory V2",
   "author": "James Richmond",
   "wellCount": 19,
   "aliases": {
@@ -15,7 +15,7 @@
       "arm": "Central Ajna",
       "url": "https://jamestrichmond.com/wells/meditation/",
       "observatoryUrl": "https://jamestrichmond.com/?well=meditation",
-      "summary": "Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export."
+      "summary": "Interactive particle-typography composer with curated line presets, Solfeggio harmonic chord synthesis, concentric breathwork lotus pacing, and PNG postcard export."
     },
     {
       "id": "lordai",
@@ -33,7 +33,7 @@
       "arm": "Central / Starboard",
       "url": "https://jamestrichmond.com/wells/poetry/",
       "observatoryUrl": "https://jamestrichmond.com/?well=poetry",
-      "summary": "Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export."
+      "summary": "Interactive particle-typography composer with curated line presets, Solfeggio harmonic chord synthesis, concentric breathwork lotus pacing, and PNG postcard export."
     },
     {
       "id": "music",
@@ -42,7 +42,7 @@
       "arm": "Port Orion",
       "url": "https://jamestrichmond.com/wells/music/",
       "observatoryUrl": "https://jamestrichmond.com/?well=music",
-      "summary": "Zero-dependency Karplus-Strong physical-modeling guitar fretboard synthesizer with modal interchange lattice and live harmonic visualization."
+      "summary": "12-fret Karplus-Strong physical-modeling guitar synthesizer with modal lattice, rich jazz chord voicings, shimmer delay, and live FFT spectrum ribbon."
     },
     {
       "id": "otter",
@@ -78,7 +78,7 @@
       "arm": "Starboard Perseus",
       "url": "https://jamestrichmond.com/wells/cyber/",
       "observatoryUrl": "https://jamestrichmond.com/?well=cyber",
-      "summary": "Interactive browser port of the impossible 10,000-point Tetris Tarpit paired with a client-side prompt-injection red-team classifier."
+      "summary": "Interactive browser port of the impossible 10,000-point Tetris Tarpit with auto-bot trap demo, token sparkline, and client-side prompt-injection red-team arena."
     },
     {
       "id": "fog",
@@ -114,7 +114,7 @@
       "arm": "Port Orion",
       "url": "https://jamestrichmond.com/wells/swarm/",
       "observatoryUrl": "https://jamestrichmond.com/?well=swarm",
-      "summary": "Interactive 186-node force-directed constellation spanning 12 reasoning methods with instant client-side search and cross-examination inspection."
+      "summary": "Interactive 186-node force-directed constellation spanning 12 reasoning methods with live search, filter pills, and Debate Triad cross-examination synthesis."
     },
     {
       "id": "agents",
@@ -123,7 +123,7 @@
       "arm": "Port Orion",
       "url": "https://jamestrichmond.com/wells/agents/",
       "observatoryUrl": "https://jamestrichmond.com/?well=agents",
-      "summary": "Interactive state-machine debugger for TASK.md, WORKSTATE.md, transition runners, and verified ShiftDispatch and Callan evaluation traces."
+      "summary": "Interactive state-machine debugger with playable transition timeline, JSON payload inspector, and verified ShiftDispatch and Callan evaluation benchmarks."
     },
     {
       "id": "homestead",
@@ -150,7 +150,7 @@
       "arm": "Port Orion",
       "url": "https://jamestrichmond.com/wells/preincarnation/",
       "observatoryUrl": "https://jamestrichmond.com/?well=preincarnation",
-      "summary": "Playable top-down Addison County vertical slice where each death advances the world state by 14 winters with persistent generational mutations."
+      "summary": "Playable top-down Addison County vertical slice with animated Otter Creek, snow drift, lineage chronicle, and 14-winter generational mutations."
     },
     {
       "id": "streamkill",

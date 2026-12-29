@@ -3,179 +3,418 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Observatory Directory (19 Gravity Wells) | jamestrichmond.com</title>
-<meta name="description" content="Crawlable directory of all 19 interactive gravity wells and standalone micro-applications on jamestrichmond.com.">
+<title>Observatory Atlas (19 Gravity Wells) | jamestrichmond.com</title>
+<meta name="description" content="Astronomical atlas of all 19 interactive gravity wells and standalone micro-applications on jamestrichmond.com.">
 <link rel="canonical" href="https://jamestrichmond.com/wells/">
-<meta property="og:title" content="Observatory Directory (19 Gravity Wells) | jamestrichmond.com">
-<meta property="og:description" content="Crawlable directory of all 19 interactive gravity wells and standalone micro-applications on jamestrichmond.com.">
+<meta property="og:title" content="Observatory Atlas (19 Gravity Wells) | jamestrichmond.com">
+<meta property="og:description" content="Astronomical atlas of all 19 interactive gravity wells and standalone micro-applications on jamestrichmond.com.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--bg:#080C14;--band:#0E1522;--ink:#F2ECE1;--ink2:#D4CEC2;--mute:#A4AEBC;--gold:#FAD685;--teal:#7CF2DF;--hair:rgba(242,236,225,0.16)}
+:root{--bg:#05070D;--band:#0A101B;--ink:#F4EFE6;--ink2:#D4CEC2;--mute:#9BA6B6;--gold:#FAD685;--teal:#7CF2DF;--hair:rgba(244,239,230,0.14)}
 *{box-sizing:border-box}
-body{margin:0;padding:48px clamp(20px,8vw,96px) 84px;background:var(--bg);color:var(--ink);font:16.5px/1.68 Inter,-apple-system,sans-serif}
+body{margin:0;padding:44px clamp(20px,7vw,96px) 84px;background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(250,214,133,0.08),transparent 62%),var(--bg);color:var(--ink);font:16.5px/1.68 Inter,-apple-system,sans-serif}
 a{color:var(--teal);text-underline-offset:3px}
-h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:0 0 12px}
-h1{font-size:clamp(2rem,4vw,3rem);line-height:1.12;color:var(--gold)}
-.meta{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--mute);margin-bottom:24px}
-.nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid var(--hair);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:24px}
-.item{border-top:1px solid var(--hair);padding:14px 0}
-.btn{display:inline-block;padding:8px 14px;border:1px solid rgba(250,214,133,.45);border-radius:6px;color:var(--gold);text-decoration:none;background:rgba(250,214,133,.1);font-size:13.5px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:0 0 12px;letter-spacing:-0.02em}
+h1{font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1.1;color:var(--gold)}
+.nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid var(--hair);font-size:13.5px}
+.nav a{text-decoration:none;color:var(--ink2);padding:4px 0}
+.nav a:hover{color:var(--gold)}
+.meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mute);margin-bottom:20px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:28px 0 32px;padding:18px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.metric-val{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1.05}
+.metric-lbl{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mute);margin-top:4px}
+.atlas-radar{border:1px solid var(--hair);border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(250,214,133,0.07),rgba(5,7,13,0.96) 68%);padding:14px 18px;margin:24px 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px;margin-top:20px}
+.item{position:relative;border:1px solid var(--hair);border-radius:12px;padding:18px;background:linear-gradient(160deg,rgba(14,21,34,0.86),rgba(7,11,19,0.92));display:flex;flex-direction:column;justify-content:space-between;transition:border-color .18s,transform .18s}
+.item:hover{border-color:rgba(250,214,133,0.55);transform:translateY(-2px)}
+.item.port{border-top:1px solid rgba(94,234,212,0.42)}
+.item.starboard{border-top:1px solid rgba(250,214,133,0.42)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(250,214,133,.45);border-radius:7px;color:var(--gold);text-decoration:none;background:rgba(250,214,133,.1);font-size:13px}
 .btn:hover{background:rgba(250,214,133,.22);color:var(--ink)}
-.coe-plugin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.coe-panel{border:1px solid var(--hair);border-radius:8px;padding:16px;background:var(--band)}
-.coe-panel h3{color:var(--gold);font-size:16px}
-.coe-sub{color:var(--ink2);font-size:13.5px;margin:0 0 12px}
-.coe-mono{font-family:'JetBrains Mono',monospace}
-.coe-kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(242,236,225,.1);font-size:13px}
-.coe-act{background:rgba(250,214,133,.12);border:1px solid rgba(250,214,133,.4);color:var(--gold);padding:6px 11px;border-radius:6px;font-size:12.5px;cursor:pointer}
-.coe-input{background:#05070D;color:var(--ink);border:1px solid rgba(242,236,225,.25);border-radius:6px;padding:7px 10px;font-size:13px;width:100%}
+.btn-teal{border-color:rgba(94,234,212,.45);color:var(--teal);background:rgba(94,234,212,.1)}
+.btn-teal:hover{background:rgba(94,234,212,.22);color:var(--ink)}
+.orb-nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:42px;padding-top:20px;border-top:1px solid var(--hair)}
 </style>
 </head>
 <body>
 <nav class="nav" aria-label="Observatory navigation">
   <a href="../">3D Cloud of Electrons</a>
+  <a href="../security/">Security</a>
   <a href="../llms.txt">llms.txt</a>
   <a href="../api/observatory.json">JSON / MCP Manifest</a>
   <a href="../sitemap.xml">sitemap.xml</a>
 </nav>
 <main>
-  <h1>Observatory Directory (19 Gravity Wells)</h1>
-  <div class="meta">Dual-Surface Static SSR Mirror &middot; Starboard Perseus &amp; Port Orion Spiral Arms</div>
+  <h1>Observatory Astronomical Atlas</h1>
+  <p style="max-width:68ch;color:var(--ink2);font-size:1.1rem;">Nineteen interactive gravity wells distributed across the Starboard Perseus and Port Orion spiral arms. Every instrument runs 100% client-side with a zero-JavaScript semantic mirror.</p>
+
+  <section class="metrics" aria-label="Observatory metrics">
+    <div><div class="metric-val">19</div><div class="metric-lbl">GRAVITY WELLS</div></div>
+    <div><div class="metric-val">12</div><div class="metric-lbl">LIVE INSTRUMENTS</div></div>
+    <div><div class="metric-val">2</div><div class="metric-lbl">SPIRAL ARMS</div></div>
+    <div><div class="metric-val">$0</div><div class="metric-lbl">EXTERNAL INFERENCE</div></div>
+  </section>
+
+  <figure class="atlas-radar" style="margin-left:0;margin-right:0;">
+    
+    <svg viewBox="0 0 680 185" width="100%" role="img" aria-label="Twin spiral-arm Observatory radar minimap">
+      <ellipse cx="340" cy="95" rx="310" ry="74" fill="none" stroke="rgba(244,239,230,0.08)" stroke-width="1"/>
+      <ellipse cx="340" cy="95" rx="205" ry="48" fill="none" stroke="rgba(244,239,230,0.08)" stroke-width="1"/>
+      <ellipse cx="340" cy="95" rx="100" ry="24" fill="none" stroke="rgba(250,214,133,0.16)" stroke-width="1"/>
+      <path d="M 340 95 Q 420 55 534 70 T 638 108" fill="none" stroke="rgba(250,214,133,0.38)" stroke-width="1.6"/>
+      <path d="M 340 95 Q 250 130 162 128 T 42 128" fill="none" stroke="rgba(94,234,212,0.38)" stroke-width="1.6"/>
+      <text x="580" y="24" fill="#FAD685" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Starboard Perseus</text>
+      <text x="108" y="24" fill="#7CF2DF" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Port Orion</text>
+      
+      <a href="meditation/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="meditation" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to meditation">
+        <title>/wells/meditation (Central)</title>
+        
+        <circle cx="340" cy="95" r="4.2" fill="#FAD685"/>
+        <text x="340" y="86" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">meditation</text>
+      </g></a>
+    
+      <a href="poetry/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="poetry" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to poetry">
+        <title>/wells/poetry (Starboard)</title>
+        
+        <circle cx="396" cy="82" r="4.2" fill="#FAD685"/>
+        <text x="396" y="73" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">poetry</text>
+      </g></a>
+    
+      <a href="otter/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="otter" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to otter">
+        <title>/wells/otter (Starboard)</title>
+        
+        <circle cx="442" cy="114" r="4.2" fill="#FAD685"/>
+        <text x="442" y="105" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">otter</text>
+      </g></a>
+    
+      <a href="fallout/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="fallout" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to fallout">
+        <title>/wells/fallout (Starboard)</title>
+        
+        <circle cx="492" cy="134" r="4.2" fill="#FAD685"/>
+        <text x="492" y="125" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">fallout</text>
+      </g></a>
+    
+      <a href="cyber/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="cyber" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to cyber">
+        <title>/wells/cyber (Starboard)</title>
+        
+        <circle cx="534" cy="70" r="4.2" fill="#FAD685"/>
+        <text x="534" y="61" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">cyber</text>
+      </g></a>
+    
+      <a href="history/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="history" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to history">
+        <title>/wells/history (Starboard)</title>
+        
+        <circle cx="472" cy="46" r="4.2" fill="#FAD685"/>
+        <text x="472" y="37" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">history</text>
+      </g></a>
+    
+      <a href="inventions/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="inventions" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to inventions">
+        <title>/wells/inventions (Starboard)</title>
+        
+        <circle cx="576" cy="122" r="4.2" fill="#FAD685"/>
+        <text x="576" y="113" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">inventions</text>
+      </g></a>
+    
+      <a href="sales/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="sales" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to sales">
+        <title>/wells/sales (Starboard)</title>
+        
+        <circle cx="604" cy="58" r="4.2" fill="#FAD685"/>
+        <text x="604" y="49" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">sales</text>
+      </g></a>
+    
+      <a href="fermentation/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="fermentation" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to fermentation">
+        <title>/wells/fermentation (Starboard)</title>
+        
+        <circle cx="638" cy="108" r="4.2" fill="#FAD685"/>
+        <text x="638" y="99" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">fermentation</text>
+      </g></a>
+    
+      <a href="lordai/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="lordai" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to lordai">
+        <title>/wells/lordai (Port)</title>
+        
+        <circle cx="284" cy="86" r="4.2" fill="#5EEAD4"/>
+        <text x="284" y="77" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">lordai</text>
+      </g></a>
+    
+      <a href="music/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="music" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to music">
+        <title>/wells/music (Port)</title>
+        
+        <circle cx="240" cy="124" r="4.2" fill="#5EEAD4"/>
+        <text x="240" y="115" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">music</text>
+      </g></a>
+    
+      <a href="fog/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="fog" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to fog">
+        <title>/wells/fog (Port)</title>
+        
+        <circle cx="204" cy="60" r="4.2" fill="#5EEAD4"/>
+        <text x="204" y="51" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">fog</text>
+      </g></a>
+    
+      <a href="games/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="games" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to games">
+        <title>/wells/games (Port)</title>
+        
+        <circle cx="162" cy="128" r="4.2" fill="#5EEAD4"/>
+        <text x="162" y="119" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">games</text>
+      </g></a>
+    
+      <a href="swarm/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="swarm" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to swarm">
+        <title>/wells/swarm (Port)</title>
+        
+        <circle cx="130" cy="72" r="4.2" fill="#5EEAD4"/>
+        <text x="130" y="63" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">swarm</text>
+      </g></a>
+    
+      <a href="agents/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="agents" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to agents">
+        <title>/wells/agents (Port)</title>
+        
+        <circle cx="192" cy="150" r="4.2" fill="#5EEAD4"/>
+        <text x="192" y="141" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">agents</text>
+      </g></a>
+    
+      <a href="homestead/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="homestead" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to homestead">
+        <title>/wells/homestead (Port)</title>
+        
+        <circle cx="98" cy="116" r="4.2" fill="#5EEAD4"/>
+        <text x="98" y="107" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">homestead</text>
+      </g></a>
+    
+      <a href="preincarnation/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="preincarnation" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to preincarnation">
+        <title>/wells/preincarnation (Port)</title>
+        
+        <circle cx="66" cy="70" r="4.2" fill="#5EEAD4"/>
+        <text x="66" y="61" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">preincarnation</text>
+      </g></a>
+    
+      <a href="streamkill/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="streamkill" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to streamkill">
+        <title>/wells/streamkill (Port)</title>
+        
+        <circle cx="88" cy="154" r="4.2" fill="#5EEAD4"/>
+        <text x="88" y="145" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">streamkill</text>
+      </g></a>
+    
+      <a href="absurd/" style="text-decoration:none;"><g class="coe-radar-node" data-slug="absurd" style="cursor:pointer;" tabindex="0" role="button" aria-label="Warp to absurd">
+        <title>/wells/absurd (Port)</title>
+        
+        <circle cx="42" cy="128" r="4.2" fill="#5EEAD4"/>
+        <text x="42" y="119" fill="#D4CEC2" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">absurd</text>
+      </g></a>
+    
+    </svg>
+  
+    <figcaption class="meta" style="margin:8px 0 0;">Click any constellation node to jump straight to that well's standalone SSR instrument.</figcaption>
+  </figure>
+
   <div class="grid">
     
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/meditation &middot; Central Ajna</div>
-        <h2 style="font-size:1.15rem;"><a href="meditation/">Meditation: Biometric Breathwork &amp; Acoustic Field</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export.</p>
-        <a class="btn" href="../?well=meditation">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/meditation &middot; Central Ajna</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="meditation/" style="text-decoration:none;color:var(--ink);">Meditation: Biometric Breathwork &amp; Acoustic Field</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive particle-typography composer with curated line presets, Solfeggio harmonic chord synthesis, concentric breathwork lotus pacing, and PNG postcard export.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="meditation/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=meditation">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/lordai &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="lordai/">Biological Perception: Retinal &amp; Gabor Receptive-Field Lab</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Real-time 2D V1 Gabor receptive-field and lateral inhibition simulator resolving the lordai and perception well mapping.</p>
-        <a class="btn" href="../?well=lordai">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/lordai &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="lordai/" style="text-decoration:none;color:var(--ink);">Biological Perception: Retinal &amp; Gabor Receptive-Field Lab</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Real-time 2D V1 Gabor receptive-field and lateral inhibition simulator resolving the lordai and perception well mapping.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="lordai/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=lordai">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/poetry &middot; Central / Starboard</div>
-        <h2 style="font-size:1.15rem;"><a href="poetry/">Poetry &amp; Meditation: Particle-Typography &amp; Breathwork Field</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export.</p>
-        <a class="btn" href="../?well=poetry">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/poetry &middot; Central / Starboard</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="poetry/" style="text-decoration:none;color:var(--ink);">Poetry &amp; Meditation: Particle-Typography &amp; Breathwork Field</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive particle-typography composer with curated line presets, Solfeggio harmonic chord synthesis, concentric breathwork lotus pacing, and PNG postcard export.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="poetry/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=poetry">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/music &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="music/">Music: Karplus-Strong Guitar &amp; Harmonic Lattice DSP</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Zero-dependency Karplus-Strong physical-modeling guitar fretboard synthesizer with modal interchange lattice and live harmonic visualization.</p>
-        <a class="btn" href="../?well=music">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/music &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="music/" style="text-decoration:none;color:var(--ink);">Music: Karplus-Strong Guitar &amp; Harmonic Lattice DSP</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">12-fret Karplus-Strong physical-modeling guitar synthesizer with modal lattice, rich jazz chord voicings, shimmer delay, and live FFT spectrum ribbon.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="music/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=music">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/otter &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="otter/">Otter Creek: Homelab Digital Twin &amp; Vermont Ambient Bridge</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.</p>
-        <a class="btn" href="../?well=otter">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/otter &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="otter/" style="text-decoration:none;color:var(--ink);">Otter Creek: Homelab Digital Twin &amp; Vermont Ambient Bridge</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="otter/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=otter">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/fallout &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="fallout/">The Silo &amp; The Agora: Fail-Safe Quorum &amp; Primary-Source Chronology</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.</p>
-        <a class="btn" href="../?well=fallout">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/fallout &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="fallout/" style="text-decoration:none;color:var(--ink);">The Silo &amp; The Agora: Fail-Safe Quorum &amp; Primary-Source Chronology</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="fallout/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=fallout">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/history &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="history/">The Agora: Primary-Source Systems Chronology</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.</p>
-        <a class="btn" href="../?well=history">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/history &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="history/" style="text-decoration:none;color:var(--ink);">The Agora: Primary-Source Systems Chronology</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="history/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=history">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/cyber &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="cyber/">Digital Forensics: Tetris Tarpit &amp; Red-Team Arena</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive browser port of the impossible 10,000-point Tetris Tarpit paired with a client-side prompt-injection red-team classifier.</p>
-        <a class="btn" href="../?well=cyber">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/cyber &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="cyber/" style="text-decoration:none;color:var(--ink);">Digital Forensics: Tetris Tarpit &amp; Red-Team Arena</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive browser port of the impossible 10,000-point Tetris Tarpit with auto-bot trap demo, token sparkline, and client-side prompt-injection red-team arena.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="cyber/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=cyber">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/fog &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="fog/">Late Night Brain Fog</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Long-form midnight audio essays and late-night cognitive drift experiments.</p>
-        <a class="btn" href="../?well=fog">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/fog &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="fog/" style="text-decoration:none;color:var(--ink);">Late Night Brain Fog</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Long-form midnight audio essays and late-night cognitive drift experiments.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="fog/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=fog">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/inventions &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="inventions/">The Workshop: FPGA Logic, Einstein-Ring Lensing &amp; SDR Waterfall</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive hardware and shader lab combining a 4-bit FPGA ripple-carry adder, Einstein-ring gravitational lensing controls, and an RF I/Q spectrogram.</p>
-        <a class="btn" href="../?well=inventions">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/inventions &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="inventions/" style="text-decoration:none;color:var(--ink);">The Workshop: FPGA Logic, Einstein-Ring Lensing &amp; SDR Waterfall</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive hardware and shader lab combining a 4-bit FPGA ripple-carry adder, Einstein-ring gravitational lensing controls, and an RF I/Q spectrogram.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="inventions/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=inventions">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/games &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="games/">Playable Thought: Nocturne Volumetric ASCII &amp; UDL Lab</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.</p>
-        <a class="btn" href="../?well=games">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/games &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="games/" style="text-decoration:none;color:var(--ink);">Playable Thought: Nocturne Volumetric ASCII &amp; UDL Lab</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="games/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=games">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/swarm &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="swarm/">The Swarm: 186-Node Dynamical Thought Constellation</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive 186-node force-directed constellation spanning 12 reasoning methods with instant client-side search and cross-examination inspection.</p>
-        <a class="btn" href="../?well=swarm">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/swarm &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="swarm/" style="text-decoration:none;color:var(--ink);">The Swarm: 186-Node Dynamical Thought Constellation</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive 186-node force-directed constellation spanning 12 reasoning methods with live search, filter pills, and Debate Triad cross-examination synthesis.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="swarm/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=swarm">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/agents &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="agents/">AgentiCubed: Multi-Agent Harness &amp; Eval Trace Studio</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Interactive state-machine debugger for TASK.md, WORKSTATE.md, transition runners, and verified ShiftDispatch and Callan evaluation traces.</p>
-        <a class="btn" href="../?well=agents">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/agents &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="agents/" style="text-decoration:none;color:var(--ink);">AgentiCubed: Multi-Agent Harness &amp; Eval Trace Studio</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Interactive state-machine debugger with playable transition timeline, JSON payload inspector, and verified ShiftDispatch and Callan evaluation benchmarks.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="agents/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=agents">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/homestead &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="homestead/">The Homestead: Vermont Watershed &amp; Off-Grid Telemetry</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.</p>
-        <a class="btn" href="../?well=homestead">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/homestead &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="homestead/" style="text-decoration:none;color:var(--ink);">The Homestead: Vermont Watershed &amp; Off-Grid Telemetry</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="homestead/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=homestead">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/sales &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="sales/">Consultative Craft</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Systems-level discovery, technical territory modeling, and consultative engineering.</p>
-        <a class="btn" href="../?well=sales">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/sales &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="sales/" style="text-decoration:none;color:var(--ink);">Consultative Craft</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Systems-level discovery, technical territory modeling, and consultative engineering.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="sales/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=sales">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/preincarnation &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="preincarnation/">Preincarnation: 14-Winter Generational RPG Slice</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Playable top-down Addison County vertical slice where each death advances the world state by 14 winters with persistent generational mutations.</p>
-        <a class="btn" href="../?well=preincarnation">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/preincarnation &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="preincarnation/" style="text-decoration:none;color:var(--ink);">Preincarnation: 14-Winter Generational RPG Slice</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Playable top-down Addison County vertical slice with animated Otter Creek, snow drift, lineage chronicle, and 14-winter generational mutations.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="preincarnation/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=preincarnation">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/streamkill &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="streamkill/">StreamKill</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Subscription leak detection and recurring-charge audit prototype.</p>
-        <a class="btn" href="../?well=streamkill">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/streamkill &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="streamkill/" style="text-decoration:none;color:var(--ink);">StreamKill</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Subscription leak detection and recurring-charge audit prototype.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="streamkill/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=streamkill">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/absurd &middot; Port Orion</div>
-        <h2 style="font-size:1.15rem;"><a href="absurd/">The Absurd</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Existential humor, paradoxes, and playful creative coding anomalies.</p>
-        <a class="btn" href="../?well=absurd">Dock in 3D</a>
+      <article class="item port">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#7CF2DF;">/wells/absurd &middot; Port Orion</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="absurd/" style="text-decoration:none;color:var(--ink);">The Absurd</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Existential humor, paradoxes, and playful creative coding anomalies.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="absurd/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=absurd">Dock in 3D</a>
+        </div>
       </article>
-    
-      <article class="item">
-        <div class="meta" style="margin-bottom:4px;">/wells/fermentation &middot; Starboard Perseus</div>
-        <h2 style="font-size:1.15rem;"><a href="fermentation/">Fermentation</a></h2>
-        <p style="font-size:13.5px;color:var(--ink2);margin:0 0 12px;">Scratch culinary chemistry, wild cultures, and slow biological transformations.</p>
-        <a class="btn" href="../?well=fermentation">Dock in 3D</a>
+      <article class="item starboard">
+        <div>
+          <div class="meta" style="margin-bottom:6px;color:#FAD685;">/wells/fermentation &middot; Starboard Perseus</div>
+          <h2 style="font-size:1.18rem;line-height:1.28;margin-bottom:8px;"><a href="fermentation/" style="text-decoration:none;color:var(--ink);">Fermentation</a></h2>
+          <p style="font-size:13.5px;color:var(--ink2);margin:0 0 16px;">Scratch culinary chemistry, wild cultures, and slow biological transformations.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn" href="fermentation/">Open Instrument</a>
+          <a class="btn btn-teal" href="../?well=fermentation">Dock in 3D</a>
+        </div>
       </article>
-    
   </div>
 </main>
 </body>

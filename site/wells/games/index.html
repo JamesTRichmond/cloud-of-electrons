@@ -10,44 +10,58 @@
 <meta property="og:description" content="Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.">
 <meta property="og:url" content="https://jamestrichmond.com/wells/games/">
 <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playable Thought: Nocturne Volumetric ASCII &amp; UDL Lab">
+<meta name="twitter:description" content="Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Playable Thought: Nocturne Volumetric ASCII & UDL Lab","applicationCategory":"WebApplication","operatingSystem":"Any (Browser)","url":"https://jamestrichmond.com/wells/games/","description":"Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.","author":{"@type":"Person","name":"James Richmond","url":"https://jamestrichmond.com"}}</script>
+<link rel="stylesheet" href="../../observatory/observatory.css">
 <style>
-:root{--bg:#080C14;--band:#0E1522;--ink:#F2ECE1;--ink2:#D4CEC2;--mute:#A4AEBC;--gold:#FAD685;--teal:#7CF2DF;--hair:rgba(242,236,225,0.16)}
+:root{--bg:#05070D;--band:#0A101B;--ink:#F4EFE6;--ink2:#D4CEC2;--mute:#9BA6B6;--gold:#FAD685;--teal:#7CF2DF;--hair:rgba(244,239,230,0.14)}
 *{box-sizing:border-box}
-body{margin:0;padding:48px clamp(20px,8vw,96px) 84px;background:var(--bg);color:var(--ink);font:16.5px/1.68 Inter,-apple-system,sans-serif}
+body{margin:0;padding:44px clamp(20px,7vw,96px) 84px;background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(250,214,133,0.08),transparent 62%),var(--bg);color:var(--ink);font:16.5px/1.68 Inter,-apple-system,sans-serif}
 a{color:var(--teal);text-underline-offset:3px}
-h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:0 0 12px}
-h1{font-size:clamp(2rem,4vw,3rem);line-height:1.12;color:var(--gold)}
-.meta{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--mute);margin-bottom:24px}
-.nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid var(--hair);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:24px}
-.item{border-top:1px solid var(--hair);padding:14px 0}
-.btn{display:inline-block;padding:8px 14px;border:1px solid rgba(250,214,133,.45);border-radius:6px;color:var(--gold);text-decoration:none;background:rgba(250,214,133,.1);font-size:13.5px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:0 0 12px;letter-spacing:-0.02em}
+h1{font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1.1;color:var(--gold)}
+.nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:32px;padding-bottom:14px;border-bottom:1px solid var(--hair);font-size:13.5px}
+.nav a{text-decoration:none;color:var(--ink2);padding:4px 0}
+.nav a:hover{color:var(--gold)}
+.meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mute);margin-bottom:20px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin:28px 0 32px;padding:18px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.metric-val{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1.05}
+.metric-lbl{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mute);margin-top:4px}
+.atlas-radar{border:1px solid var(--hair);border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(250,214,133,0.07),rgba(5,7,13,0.96) 68%);padding:14px 18px;margin:24px 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:20px;margin-top:20px}
+.item{position:relative;border:1px solid var(--hair);border-radius:12px;padding:18px;background:linear-gradient(160deg,rgba(14,21,34,0.86),rgba(7,11,19,0.92));display:flex;flex-direction:column;justify-content:space-between;transition:border-color .18s,transform .18s}
+.item:hover{border-color:rgba(250,214,133,0.55);transform:translateY(-2px)}
+.item.port{border-top:1px solid rgba(94,234,212,0.42)}
+.item.starboard{border-top:1px solid rgba(250,214,133,0.42)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(250,214,133,.45);border-radius:7px;color:var(--gold);text-decoration:none;background:rgba(250,214,133,.1);font-size:13px}
 .btn:hover{background:rgba(250,214,133,.22);color:var(--ink)}
-.coe-plugin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.coe-panel{border:1px solid var(--hair);border-radius:8px;padding:16px;background:var(--band)}
-.coe-panel h3{color:var(--gold);font-size:16px}
-.coe-sub{color:var(--ink2);font-size:13.5px;margin:0 0 12px}
-.coe-mono{font-family:'JetBrains Mono',monospace}
-.coe-kv{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(242,236,225,.1);font-size:13px}
-.coe-act{background:rgba(250,214,133,.12);border:1px solid rgba(250,214,133,.4);color:var(--gold);padding:6px 11px;border-radius:6px;font-size:12.5px;cursor:pointer}
-.coe-input{background:#05070D;color:var(--ink);border:1px solid rgba(242,236,225,.25);border-radius:6px;padding:7px 10px;font-size:13px;width:100%}
+.btn-teal{border-color:rgba(94,234,212,.45);color:var(--teal);background:rgba(94,234,212,.1)}
+.btn-teal:hover{background:rgba(94,234,212,.22);color:var(--ink)}
+.orb-nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:42px;padding-top:20px;border-top:1px solid var(--hair)}
 </style>
 </head>
 <body>
 <nav class="nav" aria-label="Observatory navigation">
   <a href="../../">3D Cloud of Electrons</a>
-  <a href="../">All 19 Wells</a>
-  <a href="../../?well=games">Launch Inside 3D Observatory</a>
+  <a href="../">All 19 Wells Atlas</a>
+  <a href="../../?well=games">Dock Inside 3D Galaxy</a>
   <a href="../../api/observatory.json">JSON / MCP Manifest</a>
 </nav>
 <main>
   <h1>Playable Thought: Nocturne Volumetric ASCII &amp; UDL Lab</h1>
   <div class="meta">Gravity Well: /wells/games &middot; Spiral Arm: Port Orion &middot; WCAG 2.2 AAA Static Mirror + Progressive Hydration</div>
-  <p style="max-width:68ch;color:var(--ink2);">Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.</p>
+  <p style="max-width:68ch;color:var(--ink2);font-size:1.05rem;">Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.</p>
   <p style="max-width:68ch;color:var(--mute);font-size:14.5px;">Where an argument, a loop, or a Vermont hillside becomes something you can move through.</p>
   <div id="well-live-root" style="margin-top:28px;"></div>
   <noscript><p class="meta">JavaScript is disabled. You are viewing the zero-JS semantic HTML mirror of /wells/games.</p></noscript>
+
+  <nav class="orb-nav" aria-label="Orbital navigation between wells">
+    <a class="btn" href="../inventions/">&larr; Previous: The Workshop</a>
+    <a class="btn btn-teal" href="../../?well=games">Launch Inside 3D Observatory</a>
+    <a class="btn" href="../swarm/">Next: The Swarm &rarr;</a>
+  </nav>
 </main>
 <script type="module">
 import { COEBus } from '../../observatory/well-sdk.js';
