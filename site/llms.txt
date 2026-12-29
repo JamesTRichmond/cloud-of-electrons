@@ -1,0 +1,32 @@
+# jamestrichmond.com (Cloud of Electrons Observatory)
+
+> Personal interactive WebGL2/WebGPU observatory and engineering showcase by James Richmond.
+> Every gravity well provides both a live browser plugin and a zero-JS static SSR mirror.
+
+## Primary Endpoints
+- Home (3D Observatory): https://jamestrichmond.com/
+- Directory (All 19 Wells): https://jamestrichmond.com/wells/
+- Security Page: https://jamestrichmond.com/security/
+- Public JSON / MCP Manifest: https://jamestrichmond.com/api/observatory.json
+- XML Sitemap: https://jamestrichmond.com/sitemap.xml
+
+## Gravity Wells
+- [Meditation: Biometric Breathwork & Acoustic Field](https://jamestrichmond.com/wells/meditation/) (Central Ajna): Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export.
+- [Biological Perception: Retinal & Gabor Receptive-Field Lab](https://jamestrichmond.com/wells/lordai/) (Port Orion): Real-time 2D V1 Gabor receptive-field and lateral inhibition simulator resolving the lordai and perception well mapping.
+- [Poetry & Meditation: Particle-Typography & Breathwork Field](https://jamestrichmond.com/wells/poetry/) (Central / Starboard): Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export.
+- [Music: Karplus-Strong Guitar & Harmonic Lattice DSP](https://jamestrichmond.com/wells/music/) (Port Orion): Zero-dependency Karplus-Strong physical-modeling guitar fretboard synthesizer with modal interchange lattice and live harmonic visualization.
+- [Otter Creek: Homelab Digital Twin & Vermont Ambient Bridge](https://jamestrichmond.com/wells/otter/) (Starboard Perseus): Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.
+- [The Silo & The Agora: Fail-Safe Quorum & Primary-Source Chronology](https://jamestrichmond.com/wells/fallout/) (Starboard Perseus): Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.
+- [The Agora: Primary-Source Systems Chronology](https://jamestrichmond.com/wells/history/) (Starboard Perseus): Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology.
+- [Digital Forensics: Tetris Tarpit & Red-Team Arena](https://jamestrichmond.com/wells/cyber/) (Starboard Perseus): Interactive browser port of the impossible 10,000-point Tetris Tarpit paired with a client-side prompt-injection red-team classifier.
+- [Late Night Brain Fog](https://jamestrichmond.com/wells/fog/) (Port Orion): Long-form midnight audio essays and late-night cognitive drift experiments.
+- [The Workshop: FPGA Logic, Einstein-Ring Lensing & SDR Waterfall](https://jamestrichmond.com/wells/inventions/) (Starboard Perseus): Interactive hardware and shader lab combining a 4-bit FPGA ripple-carry adder, Einstein-ring gravitational lensing controls, and an RF I/Q spectrogram.
+- [Playable Thought: Nocturne Volumetric ASCII & UDL Lab](https://jamestrichmond.com/wells/games/) (Port Orion): Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase.
+- [The Swarm: 186-Node Dynamical Thought Constellation](https://jamestrichmond.com/wells/swarm/) (Port Orion): Interactive 186-node force-directed constellation spanning 12 reasoning methods with instant client-side search and cross-examination inspection.
+- [AgentiCubed: Multi-Agent Harness & Eval Trace Studio](https://jamestrichmond.com/wells/agents/) (Port Orion): Interactive state-machine debugger for TASK.md, WORKSTATE.md, transition runners, and verified ShiftDispatch and Callan evaluation traces.
+- [The Homestead: Vermont Watershed & Off-Grid Telemetry](https://jamestrichmond.com/wells/homestead/) (Port Orion): Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling.
+- [Consultative Craft](https://jamestrichmond.com/wells/sales/) (Starboard Perseus): Systems-level discovery, technical territory modeling, and consultative engineering.
+- [Preincarnation: 14-Winter Generational RPG Slice](https://jamestrichmond.com/wells/preincarnation/) (Port Orion): Playable top-down Addison County vertical slice where each death advances the world state by 14 winters with persistent generational mutations.
+- [StreamKill](https://jamestrichmond.com/wells/streamkill/) (Port Orion): Subscription leak detection and recurring-charge audit prototype.
+- [The Absurd](https://jamestrichmond.com/wells/absurd/) (Port Orion): Existential humor, paradoxes, and playful creative coding anomalies.
+- [Fermentation](https://jamestrichmond.com/wells/fermentation/) (Starboard Perseus): Scratch culinary chemistry, wild cultures, and slow biological transformations.

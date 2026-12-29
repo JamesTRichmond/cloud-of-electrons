@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0.0",
+  "site": "https://jamestrichmond.com",
+  "name": "Cloud of Electrons Observatory",
+  "author": "James Richmond",
+  "wellCount": 19,
+  "aliases": {
+    "perception": "lordai"
+  },
+  "wells": [
+    {
+      "id": "meditation",
+      "name": "Meditation",
+      "title": "Meditation: Biometric Breathwork & Acoustic Field",
+      "arm": "Central Ajna",
+      "url": "https://jamestrichmond.com/wells/meditation/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=meditation",
+      "summary": "Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export."
+    },
+    {
+      "id": "lordai",
+      "name": "Biological Perception",
+      "title": "Biological Perception: Retinal & Gabor Receptive-Field Lab",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/lordai/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=lordai",
+      "summary": "Real-time 2D V1 Gabor receptive-field and lateral inhibition simulator resolving the lordai and perception well mapping."
+    },
+    {
+      "id": "poetry",
+      "name": "Poetry",
+      "title": "Poetry & Meditation: Particle-Typography & Breathwork Field",
+      "arm": "Central / Starboard",
+      "url": "https://jamestrichmond.com/wells/poetry/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=poetry",
+      "summary": "Interactive particle-typography composer paired with biometric breathwork pacing, 432 Hz WebAudio singing bowl synthesis, and PNG card export."
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "title": "Music: Karplus-Strong Guitar & Harmonic Lattice DSP",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/music/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=music",
+      "summary": "Zero-dependency Karplus-Strong physical-modeling guitar fretboard synthesizer with modal interchange lattice and live harmonic visualization."
+    },
+    {
+      "id": "otter",
+      "name": "Otter Creek",
+      "title": "Otter Creek: Homelab Digital Twin & Vermont Ambient Bridge",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/otter/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=otter",
+      "summary": "Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling."
+    },
+    {
+      "id": "fallout",
+      "name": "The Silo",
+      "title": "The Silo & The Agora: Fail-Safe Quorum & Primary-Source Chronology",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/fallout/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=fallout",
+      "summary": "Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology."
+    },
+    {
+      "id": "history",
+      "name": "The Agora",
+      "title": "The Agora: Primary-Source Systems Chronology",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/history/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=history",
+      "summary": "Deterministic vector-CRT fail-safe quorum state machine for The Silo paired with The Agora primary-source systems chronology."
+    },
+    {
+      "id": "cyber",
+      "name": "Digital Forensics",
+      "title": "Digital Forensics: Tetris Tarpit & Red-Team Arena",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/cyber/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=cyber",
+      "summary": "Interactive browser port of the impossible 10,000-point Tetris Tarpit paired with a client-side prompt-injection red-team classifier."
+    },
+    {
+      "id": "fog",
+      "name": "Late Night Brain Fog",
+      "title": "Late Night Brain Fog",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/fog/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=fog",
+      "summary": "Long-form midnight audio essays and late-night cognitive drift experiments."
+    },
+    {
+      "id": "inventions",
+      "name": "The Workshop",
+      "title": "The Workshop: FPGA Logic, Einstein-Ring Lensing & SDR Waterfall",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/inventions/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=inventions",
+      "summary": "Interactive hardware and shader lab combining a 4-bit FPGA ripple-carry adder, Einstein-ring gravitational lensing controls, and an RF I/Q spectrogram."
+    },
+    {
+      "id": "games",
+      "name": "Playable Thought",
+      "title": "Playable Thought: Nocturne Volumetric ASCII & UDL Lab",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/games/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=games",
+      "summary": "Real-time volumetric ASCII Beer-Lambert fog renderer paired with an interactive UDL and WCAG color-vision accessibility showcase."
+    },
+    {
+      "id": "swarm",
+      "name": "The Swarm",
+      "title": "The Swarm: 186-Node Dynamical Thought Constellation",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/swarm/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=swarm",
+      "summary": "Interactive 186-node force-directed constellation spanning 12 reasoning methods with instant client-side search and cross-examination inspection."
+    },
+    {
+      "id": "agents",
+      "name": "AgentiCubed",
+      "title": "AgentiCubed: Multi-Agent Harness & Eval Trace Studio",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/agents/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=agents",
+      "summary": "Interactive state-machine debugger for TASK.md, WORKSTATE.md, transition runners, and verified ShiftDispatch and Callan evaluation traces."
+    },
+    {
+      "id": "homestead",
+      "name": "The Homestead",
+      "title": "The Homestead: Vermont Watershed & Off-Grid Telemetry",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/homestead/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=homestead",
+      "summary": "Zero-secret public digital twin of the Otter Creek Homelab (Midgard, Yggdrasil, Mimir) with Vermont seasonal palette coupling."
+    },
+    {
+      "id": "sales",
+      "name": "Consultative Craft",
+      "title": "Consultative Craft",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/sales/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=sales",
+      "summary": "Systems-level discovery, technical territory modeling, and consultative engineering."
+    },
+    {
+      "id": "preincarnation",
+      "name": "Preincarnation",
+      "title": "Preincarnation: 14-Winter Generational RPG Slice",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/preincarnation/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=preincarnation",
+      "summary": "Playable top-down Addison County vertical slice where each death advances the world state by 14 winters with persistent generational mutations."
+    },
+    {
+      "id": "streamkill",
+      "name": "StreamKill",
+      "title": "StreamKill",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/streamkill/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=streamkill",
+      "summary": "Subscription leak detection and recurring-charge audit prototype."
+    },
+    {
+      "id": "absurd",
+      "name": "The Absurd",
+      "title": "The Absurd",
+      "arm": "Port Orion",
+      "url": "https://jamestrichmond.com/wells/absurd/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=absurd",
+      "summary": "Existential humor, paradoxes, and playful creative coding anomalies."
+    },
+    {
+      "id": "fermentation",
+      "name": "Fermentation",
+      "title": "Fermentation",
+      "arm": "Starboard Perseus",
+      "url": "https://jamestrichmond.com/wells/fermentation/",
+      "observatoryUrl": "https://jamestrichmond.com/?well=fermentation",
+      "summary": "Scratch culinary chemistry, wild cultures, and slow biological transformations."
+    }
+  ]
+}

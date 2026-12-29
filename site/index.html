@@ -1,5 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud of Electrons</title>
+<meta name="description" content="Cloud of Electrons: interactive WebGL2 observatory and 19-well micro-application showcase by James Richmond.">
+<link rel="canonical" href="https://jamestrichmond.com/">
+<meta property="og:title" content="Cloud of Electrons | James Richmond">
+<meta property="og:description" content="Interactive 297,000-particle WebGL2 observatory with 19 dockable engineering, AI safety, audio DSP, and game plugins.">
+<meta property="og:url" content="https://jamestrichmond.com/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Cloud of Electrons","url":"https://jamestrichmond.com/","author":{"@type":"Person","name":"James Richmond"}}</script>
 <style>
 @font-face{font-family:"Source Serif 4";src:url(SourceSerif4.ttf)}
 html,body{margin:0;height:100%;background:#05070D;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -2221,4 +2228,5 @@ $('of-go').onclick=()=>{if(MODE==='poetry'){if(POEMS_ON){stopPoetry();return}beg
  if(ctx.state!=='running'){const go=()=>{ctx.resume().then(()=>{window.coeAutoplay='started-on-first-gesture'});['pointerdown','keydown','touchstart'].forEach(e=>removeEventListener(e,go,true))};['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,go,true))}}
 $('of-sil').onclick=()=>{stopMed();stopPoetry();if(BN.playing)BN.stop(3)};
 window.coeTestCaption=l=>{if(active&&!active.cap){active=null;mark.fill(0)}window.coeMed={m:{steps:[{t:l,p:30}]},i:0};capWait=0};
-</script></body></html>
+</script><noscript><div style="position:fixed;inset:0;background:#080C14;color:#F2ECE1;padding:40px;font-family:sans-serif;z-index:99;"><h1>Cloud of Electrons</h1><p>Explore the zero-JS static mirror of all 19 gravity wells at <a href="wells/" style="color:#7CF2DF;">/wells/</a>.</p></div></noscript>
+<script type="module" src="observatory/boot.js"></script></body></html>
