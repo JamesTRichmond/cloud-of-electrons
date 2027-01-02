@@ -32,7 +32,7 @@ function fixture() {
   const listen = (name, handler) => { handlers[name] = handler; };
   vm.runInNewContext(html.slice(start, end), {
     addEventListener: listen, window: { addEventListener: listen },
-    KEYS: keys, VD: state, AUTOPILOT: autopilot,
+    reduced: false, stopFlight(){state.sp=0;autopilot.active=false}, KEYS: keys, VD: state, AUTOPILOT: autopilot,
     lastTapXTime: 0, lightspeedEngaged: false, performance: { now: () => 1000 },
     hudShow() { calls.hud++; },
     mapModal: { classList: { contains: () => mapOpen } },
@@ -110,7 +110,9 @@ test('ordinary canvas Enter still toggles the map and orbit Space still exits or
 
 test('flight brake remains available outside controls', () => {
   const f = fixture();
-  assert.equal(f.press('KeyX', target('canvas'), { metaKey: true }).defaultPrevented, true);
+  assert.equal(f.press('KeyX', target('canvas'), { metaKey: true }).defaultPrevented, false);
+  assert.equal(f.state.sp,46);
+  f.press('Escape',target('canvas'));
   assert.equal(f.state.sp, 0);
   assert.equal(f.autopilot.active, false);
 });

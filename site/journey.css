@@ -1,0 +1,51 @@
+#void-door{min-width:48px}
+#void-door span{left:50%;transform:translate(-50%,-50%) rotate(-90deg);opacity:.72}
+:focus-visible,#void-door:focus-visible{outline:2px solid #fad685;outline-offset:-3px}
+#flight-nav,#arrival,.routes,#story{font:16px/1.55 'Source Serif 4',serif;color:#ede6d6}
+#flight-nav,#arrival{position:fixed;z-index:60;left:50%;transform:translateX(-50%);background:#060912de;border:1px solid #fad68540;padding:4px;border-radius:24px;max-width:95vw;width:max-content;text-align:center}
+#flight-nav{bottom:14px}
+#arrival{bottom:82px;padding:12px 18px}
+#flight-nav button,#arrival button,.routes :is(button,select),#story button,#ob-read{font:inherit;font-size:15px;color:#fad685;background:#090c14;border:1px solid transparent;min-height:44px;min-width:44px;border-radius:22px;padding:0 12px;cursor:pointer}
+:is(#flight-nav,#arrival,.routes,#story) button:hover,#ob-read:hover{border-color:#fad68570}
+#course:not(:empty){display:block;padding:4px 10px}
+.routes{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.routes select{border-color:#fad68555;max-width:52vw}
+#story{position:fixed;margin:auto 3vw auto auto;box-sizing:border-box;width:min(360px,40vw);max-height:78dvh;padding:22px;background:#070a11ef;border:1px solid #fad68555;border-radius:16px}
+#story a,#story h2{color:#fad685}
+#story::backdrop{background:#0002}
+#coe{touch-action:none}
+#void-hud{bottom:96px;max-height:calc(100dvh - 120px);overflow:auto}
+#orbit-banner{max-width:95vw;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
+#orbit-banner .ob-eject{min-height:44px}
+.nms-canvas-wrap{min-height:0}
+.nms-top-bar,.nms-bottom-bar{flex-wrap:wrap;gap:5px}
+#of{max-height:80dvh;overflow:auto}
+@media(max-width:850px),(max-height:520px){
+ .nms-map-shell{padding:8px}
+ .nms-sub,.nms-instructions,.nms-pill,.nms-hover-card,#galaxy-prompt{display:none}
+ .nms-quick-presets{flex-wrap:wrap;gap:3px}
+ .nms-preset-btn{font-size:11px;padding:6px}
+ .nms-brand .nms-tag{letter-spacing:.1em}
+ .routes select{max-width:46vw}
+ .routes{gap:0}
+ #flight-nav button,.routes button{padding:0 7px;font-size:14px}
+ #orbit-banner{top:8px;padding:6px;gap:4px;width:max-content}
+ #orbit-banner .ob-kicker{display:none}
+ #story{margin:auto auto 0;width:100%;max-height:49dvh}
+ #void-hud{right:8px}
+ .vlabel small,.vorbit-tag{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#arrival{bottom:12px}
+#arrival button{padding:0 9px}
+#orbit-banner{width:max-content}
+#void-hud[hidden],#of-btn[hidden],#flight-nav[hidden],#arrival[hidden]{display:none}
+#story{user-select:text;-webkit-user-select:text}
+@media(max-width:600px){
+ #arrival{font-size:14px;padding:6px}
+ #arrival button{font-size:14px}
+ #void-hud{max-height:44dvh}
+}
+#flight-nav{opacity:.65;transition:opacity .3s}
+#flight-nav:hover,#flight-nav:focus-within,#flight-nav:has(#course:not(:empty)){opacity:1}
+@media(max-width:390px){#flight-nav button{padding:0 5px;min-width:40px}}

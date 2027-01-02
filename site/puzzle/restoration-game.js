@@ -83,7 +83,7 @@
       this.laughAudio = null;
       this.audioAttempted = false;
 
-      this.bindFlightTick();
+      if(typeof document==="undefined"||!document.currentScript?.hasAttribute("data-manual"))this.bindFlightTick();
     }
 
     /**
@@ -264,7 +264,7 @@
       try {
         if (!this.laughAudio) {
           this.laughAudio = new Audio('jamestellation-laugh.mp3');
-          this.laughAudio.volume = 0.85;
+          this.laughAudio.volume = this.laughVolume ?? 0.85;
         }
         this.laughAudio.currentTime = 0;
         const playPromise = this.laughAudio.play();
@@ -349,6 +349,7 @@
      * Resets puzzle to original state.
      */
     reset() {
+      this.laughAudio?.pause();
       if (typeof cancelAnimationFrame !== 'undefined' && this.animId !== null) {
         cancelAnimationFrame(this.animId);
         this.animId = null;
